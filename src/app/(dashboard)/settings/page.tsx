@@ -2,19 +2,30 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { MOCK_EXECUTIVE_USER } from "@/lib/mock-data";
-import { RefreshCw, LogOut, Lock, Sun, Moon, Monitor } from "lucide-react";
-import { useTheme } from "@/components/theme-provider";
+import { RefreshCw, LogOut, Sun, Moon, Monitor, Sparkles, SlidersHorizontal } from "lucide-react";
+import { useTheme, AccentTheme } from "@/components/theme-provider";
 import { authClient, useSession } from "@/lib/auth-client";
 import { clearClientCache } from "@/lib/client-cache";
+
+const ACCENT_PRESETS: Array<{
+  id: AccentTheme;
+  label: string;
+  desc: string;
+  swatch: string;
+  badge?: string;
+}> = [
+  { id: "alabaster", label: "Apple Alabaster", desc: "Clean white & cobalt", swatch: "from-[#EEF4FF] to-[#0071E3]" },
+  { id: "lavender", label: "Lavender Haze", desc: "Soft violet glass", swatch: "from-[#F3EEFF] to-[#7C3AED]" },
+  { id: "pink", label: "Blush Rose", desc: "Pastel rose mist", swatch: "from-[#FDF2F8] to-[#DB2777]" },
+  { id: "hello-kitty", label: "Hello Kitty", desc: "Kawaii pink & cream", swatch: "from-[#FFE4F0] to-[#EC4899]", badge: "🎀" },
+  { id: "cars", label: "Velocity GT", desc: "Titanium & racing red", swatch: "from-[#E2E8F0] to-[#DC2626]", badge: "🏎️" },
+];
 
 export default function SettingsPage() {
   const router = useRouter();
   const [isSyncing, setIsSyncing] = React.useState(false);
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, accentTheme, setAccentTheme, glassIntensity, setGlassIntensity } = useTheme();
   const { data: session } = useSession();
 
   const activeUser = session?.user
@@ -36,8 +47,6 @@ export default function SettingsPage() {
       if (res.ok) {
         window.dispatchEvent(new CustomEvent("priora-email-synced"));
       }
-    } catch (err) {
-      console.error("Sync error:", err);
     } finally {
       setIsSyncing(false);
     }
@@ -50,139 +59,168 @@ export default function SettingsPage() {
         clearClientCache();
       }
       await authClient.signOut();
-    } catch (err) {
-      console.error("Sign out error:", err);
     } finally {
       router.push("/login");
     }
   };
 
   return (
-    <div className="p-6 md:p-8 max-w-4xl mx-auto space-y-6">
+    <div className="p-6 md:p-10 max-w-4xl mx-auto space-y-6 animate-enter">
       <div>
-        <h2 className="text-base font-semibold text-[var(--text-primary)]">Settings & Preferences</h2>
+        <h2 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+          Appearance & Account
+        </h2>
         <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-          Manage appearance, connected Gmail account, and privacy policies.
+          Tune liquid glass intensity, theme atmosphere, and connected mailbox.
         </p>
       </div>
 
-      {/* Theme Preference */}
-      <Card className="p-5 space-y-4">
-        <CardHeader className="p-0">
-          <CardTitle className="text-sm font-semibold">Appearance Theme</CardTitle>
-          <CardDescription className="text-xs">Select your visual appearance preference.</CardDescription>
-        </CardHeader>
+      {/* Liquid Glass Intensity Meter */}
+      <section className="glass-card rounded-3xl p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]">
+              <SlidersHorizontal className="h-4 w-4" />
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold">Liquid Glass Intensity</h3>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Adjust blur depth and surface translucency in real time.
+              </p>
+            </div>
+          </div>
+          <span className="rounded-full bg-[var(--accent-primary-subtle)] border border-[var(--accent-primary-border)] px-3 py-1 text-xs font-semibold text-[var(--accent-primary)]">
+            {glassIntensity}%
+          </span>
+        </div>
 
-        <CardContent className="p-0 pt-1">
-          <div className="grid grid-cols-3 gap-3">
+        <div className="space-y-2 pt-1">
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={glassIntensity}
+            onChange={(e) => setGlassIntensity(Number(e.target.value))}
+            aria-label="Liquid Glass Intensity"
+            className="w-full accent-[var(--accent-primary)] cursor-pointer"
+          />
+          <div className="flex justify-between text-[11px] text-[var(--text-muted)]">
+            <span>Crisp Solid (0%)</span>
+            <span>Balanced Frosted (65%)</span>
+            <span>Ultra Liquid Glass (100%)</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Curated Aesthetic Themes */}
+      <section className="glass-card rounded-3xl p-6 space-y-4">
+        <div className="flex items-center space-x-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--status-ai-subtle)] text-[var(--status-ai)]">
+            <Sparkles className="h-4 w-4" />
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold">Atmosphere & Themes</h3>
+            <p className="text-xs text-[var(--text-secondary)]">
+              Choose a signature pastel or motorsport finish.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {ACCENT_PRESETS.map((preset) => {
+            const active = accentTheme === preset.id;
+            return (
+              <button
+                key={preset.id}
+                onClick={() => setAccentTheme(preset.id)}
+                className={`flex items-center space-x-3 rounded-2xl p-3.5 text-left border transition-all cursor-pointer focus-ring ${
+                  active
+                    ? "border-[var(--accent-primary)] bg-[var(--accent-primary-subtle)] shadow-xs"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 hover:bg-[var(--bg-surface-hover)]"
+                }`}
+              >
+                <span
+                  className={`h-9 w-9 rounded-xl bg-gradient-to-br ${preset.swatch} shrink-0 flex items-center justify-center text-sm shadow-xs`}
+                >
+                  {preset.badge || ""}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-[var(--text-primary)] truncate">
+                    {preset.label}
+                  </p>
+                  <p className="text-[11px] text-[var(--text-muted)] truncate">{preset.desc}</p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Light / Dark Mode Switch */}
+        <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between">
+          <span className="text-xs font-medium text-[var(--text-secondary)]">Brightness Mode</span>
+          <div className="inline-flex rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 p-1 space-x-1">
             {[
-              { id: "light", label: "Light", icon: Sun, desc: "Direction C canvas" },
-              { id: "dark", label: "Dark", icon: Moon, desc: "Refined dark mode" },
-              { id: "system", label: "System", icon: Monitor, desc: "Match operating system" },
-            ].map((t) => {
-              const Icon = t.icon;
-              const isSelected = theme === t.id;
+              { id: "light", label: "Light", icon: Sun },
+              { id: "dark", label: "Dark", icon: Moon },
+              { id: "system", label: "Auto", icon: Monitor },
+            ].map((m) => {
+              const Icon = m.icon;
+              const selected = theme === m.id;
               return (
                 <button
-                  key={t.id}
-                  onClick={() => setTheme(t.id as "light" | "dark" | "system")}
-                  className={`flex flex-col items-center justify-center p-3 rounded border transition-colors cursor-pointer text-center space-y-1.5 focus-ring ${
-                    isSelected
-                      ? "bg-[var(--bg-surface-selected)] border-[#3F5F8F] text-[#3F5F8F] dark:text-[#7CA1D8] font-semibold"
-                      : "bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]"
+                  key={m.id}
+                  onClick={() => setTheme(m.id as "light" | "dark" | "system")}
+                  className={`inline-flex items-center space-x-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                    selected
+                      ? "bg-[var(--accent-primary)] text-white"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
-                  <Icon className={`h-4 w-4 ${isSelected ? "text-[#3F5F8F] dark:text-[#7CA1D8]" : "text-[var(--text-muted)]"}`} />
-                  <div>
-                    <p className="text-xs font-semibold">{t.label}</p>
-                    <p className="text-[10px] text-[var(--text-muted)] mt-0.5">{t.desc}</p>
-                  </div>
+                  <Icon className="h-3 w-3" />
+                  <span>{m.label}</span>
                 </button>
               );
             })}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      {/* Gmail Account & Sync Status */}
-      <Card className="p-5 space-y-4">
-        <CardHeader className="p-0 flex flex-row items-center justify-between">
+      {/* Connected Mailbox */}
+      <section className="glass-card rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center space-x-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] text-sm font-semibold overflow-hidden">
+            {activeUser.avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={activeUser.avatarUrl} alt={activeUser.name} className="h-full w-full object-cover" />
+            ) : (
+              activeUser.name.charAt(0)
+            )}
+          </div>
           <div>
-            <CardTitle className="text-sm font-semibold">Gmail Integration</CardTitle>
-            <CardDescription className="text-xs">Connected Google OAuth via Better Auth.</CardDescription>
-          </div>
-          <Badge variant="success" dot>
-            <span>Connected</span>
-          </Badge>
-        </CardHeader>
-
-        <CardContent className="p-0 pt-1 space-y-3">
-          <div className="flex items-center justify-between p-3 rounded bg-[var(--bg-canvas)] border border-[var(--border-subtle)]">
-            <div className="flex items-center space-x-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] text-xs font-bold overflow-hidden">
-                {activeUser.avatarUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={activeUser.avatarUrl} alt={activeUser.name} className="h-full w-full object-cover" />
-                ) : (
-                  activeUser.name.charAt(0)
-                )}
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-[var(--text-primary)]">{activeUser.name}</p>
-                <p className="text-[11px] text-[var(--text-secondary)]">{activeUser.email}</p>
-              </div>
-            </div>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleSync}
-              disabled={isSyncing}
-              className="text-xs space-x-1.5"
-            >
-              <RefreshCw className={`h-3 w-3 ${isSyncing ? "animate-spin text-[#3F5F8F]" : "text-[var(--text-muted)]"}`} />
-              <span>{isSyncing ? "Syncing..." : "Sync Now"}</span>
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Security & Privacy */}
-      <Card className="p-5 space-y-3">
-        <div className="flex items-center space-x-2 text-[#3F5F8F] dark:text-[#7CA1D8] font-semibold text-xs uppercase tracking-wider">
-          <Lock className="h-3.5 w-3.5" />
-          <span>Privacy & Security</span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-          <div className="p-3 rounded bg-[var(--bg-canvas)] border border-[var(--border-subtle)] space-y-1">
-            <h4 className="text-xs font-semibold text-[var(--text-primary)]">Zero AI Training</h4>
-            <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
-              Email contents and metadata are processed through Gemini with structured parameters and never used to train foundation models.
-            </p>
-          </div>
-
-          <div className="p-3 rounded bg-[var(--bg-canvas)] border border-[var(--border-subtle)] space-y-1">
-            <h4 className="text-xs font-semibold text-[var(--text-primary)]">Human-in-the-Loop</h4>
-            <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
-              Priora operates strictly in read-and-draft mode. No outgoing email is ever sent without explicit user review and click approval.
-            </p>
+            <p className="text-sm font-semibold">{activeUser.name}</p>
+            <p className="text-xs text-[var(--text-secondary)]">{activeUser.email}</p>
           </div>
         </div>
-      </Card>
 
-      {/* Disconnect Action */}
-      <div className="pt-2 flex justify-end">
-        <Button
-          variant="danger"
-          size="sm"
-          onClick={handleSignOut}
-          className="space-x-1.5 text-xs"
-        >
-          <LogOut className="h-3 w-3" />
-          <span>Sign Out</span>
-        </Button>
-      </div>
+        <div className="flex items-center space-x-2">
+          <button
+            onClick={handleSync}
+            disabled={isSyncing}
+            className="inline-flex items-center space-x-1.5 rounded-full glass-panel px-4 py-2 text-xs font-medium hover:bg-[var(--bg-surface-hover)] cursor-pointer"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? "animate-spin text-[var(--accent-primary)]" : ""}`} />
+            <span>{isSyncing ? "Syncing..." : "Sync Now"}</span>
+          </button>
+
+          <button
+            onClick={handleSignOut}
+            className="inline-flex items-center space-x-1.5 rounded-full bg-[var(--status-urgent-subtle)] px-4 py-2 text-xs font-medium text-[var(--status-urgent)] hover:opacity-90 cursor-pointer"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </section>
     </div>
   );
 }

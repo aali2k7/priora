@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, Sparkles, Inbox, TrendingUp } from "lucide-react";
+import { Landing3DHero } from "@/components/ui/landing-3d-hero";
 
 export const metadata = {
   title: "Priora — Calm, Intelligent Inbox",
@@ -9,7 +10,7 @@ export const metadata = {
 
 export default function LandingPage() {
   return (
-    <div className="relative min-h-screen text-[var(--text-primary)] antialiased">
+    <div className="relative min-h-screen text-[var(--text-primary)] antialiased overflow-hidden">
       {/* Floating Frosted Glass Navbar */}
       <div className="sticky top-4 z-40 px-4 md:px-8">
         <header className="mx-auto flex h-13 max-w-4xl items-center justify-between rounded-full glass-panel px-5">
@@ -39,15 +40,17 @@ export default function LandingPage() {
         </header>
       </div>
 
-      {/* Hero Section — Apple-like Simplicity & Generous Breathing Room */}
-      <main className="mx-auto max-w-4xl px-6 pt-24 md:pt-32 pb-24 text-center space-y-16">
-        <div className="space-y-6 max-w-2xl mx-auto">
+      {/* Hero Section with Interactive 3D Liquid Orb */}
+      <main className="mx-auto max-w-5xl px-6 pt-16 md:pt-24 pb-24 text-center space-y-16">
+        <div className="relative flex flex-col items-center space-y-6 max-w-2xl mx-auto animate-enter">
+          <Landing3DHero />
+
           <div className="inline-flex items-center space-x-1.5 rounded-full bg-[var(--status-ai-subtle)] border border-[var(--status-ai-border)] px-3.5 py-1 text-[11px] font-medium text-[var(--status-ai)]">
             <Sparkles className="h-3 w-3" />
             <span>Intelligent Gmail Assistant</span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl font-semibold tracking-tight text-[var(--text-primary)] leading-[1.08]">
+          <h1 className="text-4xl sm:text-6xl font-semibold tracking-tight text-[var(--text-primary)] leading-[1.06]">
             Clarity in every inbox.
           </h1>
 
@@ -55,7 +58,7 @@ export default function LandingPage() {
             Priora reads the noise, surfaces what truly needs your decision today, and drafts thoughtful replies in seconds.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <Link
               href="/login"
               className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 rounded-full bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] px-7 py-3 text-sm font-medium text-white shadow-xs transition-all"
@@ -74,8 +77,8 @@ export default function LandingPage() {
         </div>
 
         {/* Three Clean Frosted Glass Feature Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-left pt-6">
-          <div className="glass-card rounded-3xl p-6 space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-left pt-2">
+          <div className="glass-card rounded-3xl p-6 space-y-3 transition-transform duration-300 hover:-translate-y-1">
             <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]">
               <Inbox className="h-4 w-4" />
             </div>
@@ -85,7 +88,7 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="glass-card rounded-3xl p-6 space-y-3">
+          <div className="glass-card rounded-3xl p-6 space-y-3 transition-transform duration-300 hover:-translate-y-1">
             <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[var(--status-ai-subtle)] text-[var(--status-ai)]">
               <Sparkles className="h-4 w-4" />
             </div>
@@ -95,7 +98,7 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="glass-card rounded-3xl p-6 space-y-3">
+          <div className="glass-card rounded-3xl p-6 space-y-3 transition-transform duration-300 hover:-translate-y-1">
             <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[var(--status-success-subtle)] text-[var(--status-success)]">
               <TrendingUp className="h-4 w-4" />
             </div>

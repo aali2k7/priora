@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { syncUserGmailInbox, isUserSyncing, SYNC_COOLDOWN_MS } from "@/lib/gmail-sync";
+import { ScheduledEmailService } from "@/lib/scheduled-email-service";
 import { setupGmailWatch } from "@/lib/gmail-watch";
 import { EmailThread, PriorityLevel, CategoryTag } from "@/types/email";
 import { getRetentionCutoffDate } from "@/lib/retention";
@@ -53,6 +54,9 @@ export async function GET() {
         console.error("[GET /api/gmail/threads] Background sync error:", err)
       );
     }
+
+    // Opportunistically process any due auto-reply / scheduled emails
+    ScheduledEmailService.processDueScheduledEmails().catch(() => {});
 
     if (!account) {
       return NextResponse.json({

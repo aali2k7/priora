@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { AutomationService } from "@/lib/automation-service";
 
 export async function GET() {
@@ -54,6 +55,55 @@ export async function POST(request: Request) {
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : "Internal server error";
     console.error("[POST /api/automation/rules] Error:", error);
+    return NextResponse.json({ success: false, error: msg }, { status: 500 });
+  }
+}
+
+export async function PATCH(request: Request) {
+  try {
+    const session = await auth.api.getSession({ headers: await headers() });
+    if (!session?.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const body = await request.json().catch(() => ({}));
+    const { id, isActive } = body;
+    if (!id || typeof isActive !== "boolean") {
+      return NextResponse.json({ error: "Missing id or isActive" }, { status: 400 });
+    }
+
+    const updated = await prisma.automationRule.updateMany({
+      where: { id, userId: session.user.id },
+      data: { isActive },
+    });
+
+    return NextResponse.json({ success: true, count: updated.count });
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : "Internal server error";
+    return NextResponse.json({ success: false, error: msg }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: Request) {
+  try {
+    const session = await auth.api.getSession({ headers: await headers() });
+    if (!session?.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id");
+    if (!id) {
+      return NextResponse.json({ error: "Missing rule id" }, { status: 400 });
+    }
+
+    await prisma.automationRule.deleteMany({
+      where: { id, userId: session.user.id },
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : "Internal server error";
     return NextResponse.json({ success: false, error: msg }, { status: 500 });
   }
 }

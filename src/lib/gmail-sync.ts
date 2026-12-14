@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { getValidAccessToken } from "@/lib/gmail-service";
 import { AIService } from "@/lib/ai-service";
+import { AutomationService } from "@/lib/automation-service";
+import { ScheduledEmailService } from "@/lib/scheduled-email-service";
 import { cleanupExpiredLocalData } from "@/lib/retention";
 import { isAIAvailable } from "@/lib/groq";
 import { broadcastServerEvent } from "@/lib/events";
@@ -764,15 +766,42 @@ export async function syncGmailHistoryDelta(
         })
       );
 
-      // Trigger instant Groq AI analysis on the modified thread in background
+      // Trigger instant AI analysis + Automation rule evaluation on the modified thread
       if (isAIAvailable()) {
-        AIService.analyzeThreadWithGemini(dbThread.id, true).catch((aiErr) => {
-          console.error(`[Gmail Delta Sync -> AI] Error analyzing new thread ${dbThread.id}:`, aiErr);
-        });
+        AIService.analyzeThreadWithGemini(dbThread.id, true)
+          .then(async (analysis) => {
+            const latestIncoming = messages[messages.length - 1];
+            const latestHeaders = latestIncoming?.payload?.headers || [];
+            const rawFrom =
+              latestHeaders.find((h) => h.name.toLowerCase() === "from")?.value || "";
+            const { email: senderEmail } = parseEmailAddress(rawFrom);
+            const refreshedThread = await prisma.thread.findUnique({
+              where: { id: dbThread.id },
+              select: { category: true, priority: true, urgencyScore: true, subject: true },
+            });
+            await AutomationService.evaluateThreadRules(userId, {
+              id: dbThread.id,
+              accountId: account.id,
+              subject: refreshedThread?.subject || subject,
+              senderEmail,
+              category: refreshedThread?.category || dbThread.category,
+              priorityLevel: refreshedThread?.priority || dbThread.priority,
+              urgencyScore: analysis?.urgencyScore ?? refreshedThread?.urgencyScore ?? dbThread.urgencyScore,
+              sentiment: "NEUTRAL",
+            });
+          })
+          .catch((aiErr) => {
+            console.error(`[Gmail Delta Sync -> AI/Automation] Error on thread ${dbThread.id}:`, aiErr);
+          });
       }
 
       syncedThreadsCount++;
     }
+
+    // Process any due scheduled / auto-reply emails whose 60s grace window elapsed
+    ScheduledEmailService.processDueScheduledEmails().catch((procErr) => {
+      console.warn("[Gmail Delta Sync] Scheduled email processor notice:", procErr);
+    });
 
     // Update SyncState and history ID
     await prisma.syncState.upsert({

@@ -1,10 +1,18 @@
 "use client";
 
 import React, { ReactNode } from "react";
+import dynamic from "next/dynamic";
 import { SidebarNav } from "@/components/common/sidebar-nav";
 import { HeaderBar } from "@/components/common/header-bar";
-import { CommandMenu } from "@/components/common/command-menu";
-import { ComposeModal } from "@/components/inbox/compose-modal";
+
+const CommandMenu = dynamic(
+  () => import("@/components/common/command-menu").then((m) => m.CommandMenu),
+  { ssr: false }
+);
+const ComposeModal = dynamic(
+  () => import("@/components/inbox/compose-modal").then((m) => m.ComposeModal),
+  { ssr: false }
+);
 
 interface DashboardShellProps {
   children: ReactNode;

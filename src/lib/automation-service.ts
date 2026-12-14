@@ -284,8 +284,8 @@ export class AutomationService {
             if (
               threadContext.sentiment === "NEGATIVE" ||
               threadContext.sentiment === "URGENT_COMPLAINT" ||
-              threadContext.priority === "URGENT" ||
-              threadContext.urgencyScore >= 8
+              threadContext.priority.toUpperCase() === "URGENT" ||
+              threadContext.urgencyScore >= 85
             ) {
               await prisma.automationLog.create({
                 data: {

@@ -1,35 +1,43 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   PRIORA APPLE-MINIMAL GLASSMORPHIC DESIGN SYSTEM
-   Airy Alabaster Canvas, Frosted Glass Surfaces, Delicate Pastel Accents
+   PRIORA APPLE-MINIMAL LIQUID GLASS DESIGN SYSTEM
+   Dynamic Glassmorphic Intensity + Curated Pastel & Motorsport Themes
    ========================================================================== */
 
 @variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Apple-Inspired Light Canvas & Translucent Frosted Surfaces */
+  --glass-blur: 21px;
+  --glass-alpha-light: 0.72;
+  --glass-alpha-dark: 0.72;
+  --glass-sat: 172%;
+
   --bg-canvas: #FBFBFD;
-  --bg-surface: rgba(255, 255, 255, 0.80);
+  --bg-surface: rgba(255, 255, 255, var(--glass-alpha-light));
   --bg-surface-hover: rgba(245, 245, 247, 0.88);
   --bg-surface-active: rgba(235, 237, 242, 0.92);
   --bg-surface-selected: #EEF4FF;
 
   --border-subtle: rgba(15, 23, 42, 0.08);
-  --border-hover: rgba(15, 23, 42, 0.14);
-  --border-strong: rgba(15, 23, 42, 0.22);
+  --border-hover: rgba(15, 23, 42, 0.15);
+  --border-strong: rgba(15, 23, 42, 0.24);
 
   --text-primary: #1D1D1F;
   --text-secondary: #515154;
   --text-muted: #86868B;
 
-  /* Primary Accent: Apple Cobalt */
+  /* Default Apple Cobalt */
   --accent-primary: #0071E3;
   --accent-primary-hover: #0062C4;
   --accent-primary-subtle: #EEF4FF;
   --accent-primary-border: #CFE0FC;
 
-  /* Delicate Pastel Semantic Tokens (Used Sparingly) */
+  --mesh-1: rgba(219, 234, 254, 0.62);
+  --mesh-2: rgba(254, 232, 224, 0.48);
+  --mesh-3: rgba(237, 233, 254, 0.40);
+
+  /* Semantic Pastel Pills */
   --status-urgent: #C93B4B;
   --status-urgent-subtle: #FFF1F3;
   --status-urgent-border: #FAD2D8;
@@ -46,22 +54,78 @@
   --status-ai-subtle: #F4F0FF;
   --status-ai-border: #DDD2FC;
 
-  /* Soft Apple Elevation */
   --shadow-subtle: 0 1px 2px rgba(15, 23, 42, 0.03);
-  --shadow-card: 0 4px 20px -2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.02);
-  --shadow-elevation: 0 12px 32px -6px rgba(15, 23, 42, 0.08);
+  --shadow-card: 0 6px 24px -4px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.02);
+  --shadow-elevation: 0 16px 40px -8px rgba(15, 23, 42, 0.10);
+}
+
+/* 1. Lavender Haze (Purplish) */
+html[data-accent-theme="lavender"] {
+  --bg-canvas: #FAF9FF;
+  --bg-surface-selected: #F3EEFF;
+  --accent-primary: #7C3AED;
+  --accent-primary-hover: #6D28D9;
+  --accent-primary-subtle: #F3EEFF;
+  --accent-primary-border: #DDD2FC;
+  --mesh-1: rgba(221, 214, 254, 0.68);
+  --mesh-2: rgba(233, 213, 255, 0.52);
+  --mesh-3: rgba(219, 234, 254, 0.45);
+}
+
+/* 2. Blush Rose (Pink) */
+html[data-accent-theme="pink"] {
+  --bg-canvas: #FFF9FB;
+  --bg-surface-selected: #FDF2F8;
+  --accent-primary: #DB2777;
+  --accent-primary-hover: #BE185D;
+  --accent-primary-subtle: #FDF2F8;
+  --accent-primary-border: #FBCFE8;
+  --mesh-1: rgba(252, 231, 243, 0.72);
+  --mesh-2: rgba(255, 228, 230, 0.55);
+  --mesh-3: rgba(243, 232, 255, 0.42);
+}
+
+/* 3. Hello Kitty (Kawaii Strawberry & Cream) */
+html[data-accent-theme="hello-kitty"] {
+  --bg-canvas: #FFF6FA;
+  --bg-surface-selected: #FFE4F0;
+  --accent-primary: #EC4899;
+  --accent-primary-hover: #DB2777;
+  --accent-primary-subtle: #FFE8F3;
+  --accent-primary-border: #F9A8D4;
+  --status-ai: #E11D48;
+  --status-ai-subtle: #FFF1F2;
+  --status-ai-border: #FECDD3;
+  --mesh-1: rgba(251, 207, 232, 0.72);
+  --mesh-2: rgba(254, 240, 138, 0.28);
+  --mesh-3: rgba(254, 205, 211, 0.55);
+}
+
+/* 4. Velocity GT (Cars / Motorsport) */
+html[data-accent-theme="cars"] {
+  --bg-canvas: #F4F5F7;
+  --bg-surface-selected: #FEF2F2;
+  --accent-primary: #DC2626;
+  --accent-primary-hover: #B91C1C;
+  --accent-primary-subtle: #FEF2F2;
+  --accent-primary-border: #FECACA;
+  --status-ai: #1E293B;
+  --status-ai-subtle: #F1F5F9;
+  --status-ai-border: #CBD5E1;
+  --mesh-1: rgba(226, 232, 240, 0.78);
+  --mesh-2: rgba(254, 202, 202, 0.42);
+  --mesh-3: rgba(254, 243, 199, 0.38);
 }
 
 .dark {
-  /* Optional Dark Mode (kept refined if user explicitly switches) */
   --bg-canvas: #121316;
-  --bg-surface: rgba(28, 29, 34, 0.80);
+  --bg-surface: rgba(28, 29, 34, var(--glass-alpha-dark));
   --bg-surface-hover: rgba(39, 41, 48, 0.90);
   --bg-surface-active: rgba(48, 50, 58, 0.95);
   --bg-surface-selected: rgba(48, 86, 145, 0.24);
 
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-hover: rgba(255, 255, 255, 0.15);
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-hover: rgba(255, 255, 255, 0.16);
   --border-strong: rgba(255, 255, 255, 0.24);
 
   --text-primary: #F5F5F7;
@@ -121,6 +185,21 @@
   --radius-full: 9999px;
 }
 
+@keyframes floatSlow {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -10px, 0) scale(1.02); }
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes shimmerSweep {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
 @layer base {
   *, ::before, ::after {
     box-sizing: border-box;
@@ -134,9 +213,9 @@
   body {
     background-color: var(--bg-canvas);
     background-image:
-      radial-gradient(at 12% 8%, rgba(219, 234, 254, 0.55) 0px, transparent 42%),
-      radial-gradient(at 88% 10%, rgba(254, 232, 224, 0.45) 0px, transparent 40%),
-      radial-gradient(at 50% 90%, rgba(237, 233, 254, 0.35) 0px, transparent 48%);
+      radial-gradient(at 12% 8%, var(--mesh-1) 0px, transparent 44%),
+      radial-gradient(at 88% 12%, var(--mesh-2) 0px, transparent 42%),
+      radial-gradient(at 50% 90%, var(--mesh-3) 0px, transparent 48%);
     background-attachment: fixed;
     color: var(--text-primary);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -144,6 +223,7 @@
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    transition: background-color 240ms ease;
   }
 
   .dark body,
@@ -157,18 +237,33 @@
 @layer utilities {
   .glass-panel {
     background: var(--bg-surface);
-    backdrop-filter: blur(22px) saturate(180%);
-    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
     border: 1px solid var(--border-subtle);
     box-shadow: var(--shadow-card);
   }
 
   .glass-card {
     background: var(--bg-surface);
-    backdrop-filter: blur(18px) saturate(165%);
-    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
     border: 1px solid var(--border-subtle);
     box-shadow: var(--shadow-card);
+  }
+
+  .animate-float-slow {
+    animation: floatSlow 6s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .animate-enter {
+    animation: fadeSlideUp 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .skeleton-shimmer {
+    background: linear-gradient(90deg, rgba(15, 23, 42, 0.04) 25%, rgba(15, 23, 42, 0.09) 50%, rgba(15, 23, 42, 0.04) 75%);
+    background-size: 200% 100%;
+    animation: shimmerSweep 1.6s infinite linear;
   }
 
   .focus-ring {

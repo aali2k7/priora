@@ -1,13 +1,22 @@
 "use client";
 
 import React from "react";
+import dynamic from "next/dynamic";
 import { useSearchParams, useRouter } from "next/navigation";
 import { EmailThread } from "@/types/email";
 import { ThreadFeedList, ViewMode, FocusedSubFilter, InboxSubFilter } from "./thread-feed-list";
 import { ThreadReader } from "./thread-reader";
-import { ScheduledOutboxView } from "./scheduled-outbox-view";
-import { Inbox, ArrowLeft, RefreshCw } from "lucide-react";
+import { NetworkAwareLoader } from "@/components/ui/network-aware-loader";
+import { Inbox, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+
+const ScheduledOutboxView = dynamic(
+  () => import("./scheduled-outbox-view").then((m) => m.ScheduledOutboxView),
+  {
+    ssr: false,
+    loading: () => <NetworkAwareLoader title="Loading scheduled queue..." />,
+  }
+);
 
 import { getCachedThreads, setCachedThreads } from "@/lib/client-cache";
 
@@ -265,22 +274,13 @@ export function ThreePaneWorkspace({
     setIsMobileViewThread(true);
   };
 
-  // Syncing or Initial Loading State
+  // Syncing or Initial Loading State with Slow-Network Awareness
   if (isLoading || (isSyncing && threads.length === 0)) {
     return (
-      <div className="flex h-full flex-col items-center justify-center p-8 text-center bg-[var(--bg-canvas)]">
-        <div className="flex flex-col items-center space-y-3 max-w-sm">
-          <RefreshCw className="h-5 w-5 animate-spin text-[#3F5F8F]" />
-          <div>
-            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-              Loading Inbox
-            </h3>
-            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-              Fetching 15-day rolling working dataset from local storage...
-            </p>
-          </div>
-        </div>
-      </div>
+      <NetworkAwareLoader
+        title="Loading inbox..."
+        onRetry={() => window.location.reload()}
+      />
     );
   }
 

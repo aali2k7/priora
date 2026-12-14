@@ -2,12 +2,23 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { EmailThread } from "@/types/email";
 import { ExecutiveBriefing } from "@/types/ai";
 import { HighPriorityFeed } from "./high-priority-feed";
-import { WaitingOnRadar } from "./waiting-on-radar";
-import { RefreshCw, ArrowRight, Sparkles } from "lucide-react";
+import { NetworkAwareLoader } from "@/components/ui/network-aware-loader";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { getCachedThreads, setCachedThreads } from "@/lib/client-cache";
+
+const WaitingOnRadar = dynamic(
+  () => import("./waiting-on-radar").then((m) => m.WaitingOnRadar),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="glass-card rounded-2xl p-6 h-48 skeleton-shimmer" />
+    ),
+  }
+);
 
 interface DashboardClientViewProps {
   initialBriefing: ExecutiveBriefing;
@@ -92,12 +103,10 @@ export function DashboardClientView({ initialBriefing }: DashboardClientViewProp
 
   if (isLoading && threads.length === 0) {
     return (
-      <div className="flex h-72 items-center justify-center p-8">
-        <div className="flex items-center space-x-2.5 text-xs text-[var(--text-secondary)]">
-          <RefreshCw className="h-4 w-4 animate-spin text-[var(--accent-primary)]" />
-          <span>Preparing your briefing...</span>
-        </div>
-      </div>
+      <NetworkAwareLoader
+        title="Preparing your briefing..."
+        onRetry={() => window.location.reload()}
+      />
     );
   }
 
