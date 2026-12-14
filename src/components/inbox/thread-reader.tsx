@@ -9,7 +9,7 @@ import { EventSuggestionBanner, DetectedEventInfo } from "./event-suggestion-ban
 import { RelationshipContextCard } from "./relationship-context-card";
 import { Button } from "@/components/ui/button";
 import { ShortcutKey } from "@/components/ui/shortcut-key";
-import { Archive, Clock, ChevronDown, ChevronUp, User, CheckCircle, FileText, Reply } from "lucide-react";
+import { Archive, Clock, ChevronDown, ChevronUp, User, CheckCircle, FileText, Reply, Sparkles } from "lucide-react";
 import { EmailService } from "@/lib/email-service";
 
 import { getCachedSummary, setCachedSummary } from "@/lib/client-cache";
@@ -31,6 +31,7 @@ export function ThreadReader({ thread, onThreadUpdated, autoOpenReply }: ThreadR
   const [isSnoozing, setIsSnoozing] = React.useState(false);
   const [isSentSuccess, setIsSentSuccess] = React.useState(false);
   const [isEventDismissed, setIsEventDismissed] = React.useState(false);
+  const [showContextDrawer, setShowContextDrawer] = React.useState(false);
 
   const detectedEvent: DetectedEventInfo | null = React.useMemo(() => {
     if (isEventDismissed) return null;
@@ -171,78 +172,98 @@ export function ThreadReader({ thread, onThreadUpdated, autoOpenReply }: ThreadR
   const primarySender = thread.participants[0] || { name: "Sender", email: "" };
 
   return (
-    <div className="flex flex-col h-full bg-[var(--bg-canvas)] p-5 md:p-6 overflow-y-auto custom-scrollbar space-y-5">
-      {/* 1. Header Toolbar: Subject + Metadata + Actions */}
-      <div className="border-b border-[var(--border-subtle)] pb-4 space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-          <div className="space-y-1">
-            <h1 className="text-base sm:text-lg font-semibold text-[var(--text-primary)] leading-snug">
-              {thread.subject}
-            </h1>
-            <p className="text-xs text-[var(--text-secondary)]">
-              {primarySender.name} {primarySender.email ? `• <${primarySender.email}>` : ""} • {thread.lastMessageTimestamp}
-            </p>
-          </div>
+    <div className="flex flex-col h-full p-5 md:p-7 overflow-y-auto custom-scrollbar space-y-5">
+      {/* 1. Subject & Sender Header */}
+      <div className="space-y-1">
+        <h1 className="text-lg font-semibold text-[var(--text-primary)] leading-snug tracking-tight">
+          {thread.subject}
+        </h1>
+        <p className="text-xs text-[var(--text-secondary)]">
+          {primarySender.name} {primarySender.email ? `· ${primarySender.email}` : ""} · {thread.lastMessageTimestamp}
+        </p>
+      </div>
 
-          {/* Clean Minimal Action Toolbar */}
-          <div className="flex items-center space-x-2 shrink-0">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleArchive}
-              disabled={isArchiving}
-              title="Archive Thread (E)"
-              className="rounded-full px-3.5"
-            >
-              <Archive className="h-3.5 w-3.5 mr-1.5 text-[var(--text-muted)]" />
-              <span>Archive</span>
-            </Button>
+      {/* 2. Separate Elevated Action Dock (Archive · Snooze · Reply) */}
+      <div className="glass-panel rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center space-x-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleArchive}
+            disabled={isArchiving}
+            title="Archive Thread (E)"
+            className="rounded-full px-3.5"
+          >
+            <Archive className="h-3.5 w-3.5 mr-1.5 text-[var(--text-muted)]" />
+            <span>Archive</span>
+          </Button>
 
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleSnooze}
-              disabled={isSnoozing}
-              title="Snooze Thread (S)"
-              className="rounded-full px-3.5"
-            >
-              <Clock className="h-3.5 w-3.5 mr-1.5 text-[var(--text-muted)]" />
-              <span>Snooze</span>
-            </Button>
-
-            {!isReplyOpen && (
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => setIsReplyOpen(true)}
-                className="rounded-full px-4"
-              >
-                <Reply className="h-3.5 w-3.5 mr-1.5" />
-                <span>Reply</span>
-              </Button>
-            )}
-          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleSnooze}
+            disabled={isSnoozing}
+            title="Snooze Thread (S)"
+            className="rounded-full px-3.5"
+          >
+            <Clock className="h-3.5 w-3.5 mr-1.5 text-[var(--text-muted)]" />
+            <span>Snooze</span>
+          </Button>
         </div>
+
+        {!isReplyOpen && (
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => setIsReplyOpen(true)}
+            className="rounded-full px-5"
+          >
+            <Reply className="h-3.5 w-3.5 mr-1.5" />
+            <span>Reply</span>
+          </Button>
+        )}
       </div>
 
       {/* Confirmation Banner */}
       {isSentSuccess && (
-        <div className="flex items-center space-x-2 rounded-md bg-[var(--status-success-subtle)] border border-[var(--status-success-border)] p-3 text-xs text-[var(--status-success)]">
+        <div className="flex items-center space-x-2 rounded-2xl bg-[var(--status-success-subtle)] border border-[var(--status-success-border)] p-3 text-xs text-[var(--status-success)]">
           <CheckCircle className="h-4 w-4 shrink-0" />
-          <span className="font-medium">Reply dispatched successfully. Thread archived.</span>
+          <span className="font-medium">Reply sent. Thread archived.</span>
         </div>
       )}
 
-      {/* 2. Executive AI Brief Section */}
+      {/* 3. Calm 1-Line Summary Pill (Full Brief & Relationship Context Collapsed by Default) */}
       {summary && (
-        <AISummaryBanner
-          summary={summary}
-          onReanalyze={handleReanalyze}
-          isReanalyzing={isReanalyzing}
-        />
+        <div className="glass-card rounded-2xl px-4 py-3 space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center space-x-2.5 min-w-0">
+              <Sparkles className="h-3.5 w-3.5 text-[var(--accent-primary)] shrink-0" />
+              <p className="text-xs text-[var(--text-primary)] truncate">
+                {summary.executiveBrief}
+              </p>
+            </div>
+            <button
+              onClick={() => setShowContextDrawer((v) => !v)}
+              className="text-[11px] font-medium text-[var(--accent-primary)] hover:underline shrink-0 cursor-pointer"
+            >
+              {showContextDrawer ? "Hide details" : "Details"}
+            </button>
+          </div>
+
+          {showContextDrawer && (
+            <div className="pt-2 border-t border-[var(--border-subtle)] space-y-3">
+              <AISummaryBanner
+                summary={summary}
+                onReanalyze={handleReanalyze}
+                isReanalyzing={isReanalyzing}
+              />
+              <RelationshipContextCard threadId={thread.id} />
+            </div>
+          )}
+        </div>
       )}
 
-      {/* 2b. Event Suggestion Banner if meeting/event detected */}
+      {/* Event Suggestion Banner if meeting/event detected */}
       {detectedEvent && (
         <EventSuggestionBanner
           event={detectedEvent}
@@ -250,13 +271,10 @@ export function ThreadReader({ thread, onThreadUpdated, autoOpenReply }: ThreadR
         />
       )}
 
-      {/* 3. Reply Composer */}
+      {/* Reply Composer */}
       {isReplyOpen && !isSentSuccess && (
         <AIDraftComposer threadId={thread.id} onSentSuccess={handleSentSuccess} />
       )}
-
-      {/* 3b. Relationship & Multi-Thread Historical Context */}
-      <RelationshipContextCard threadId={thread.id} />
 
       {/* 4. Conversation History (Clean Timeline with Thin Separators) */}
       <div className="space-y-3 pt-2">

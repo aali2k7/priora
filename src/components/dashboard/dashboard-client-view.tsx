@@ -7,17 +7,20 @@ import { EmailThread } from "@/types/email";
 import { ExecutiveBriefing } from "@/types/ai";
 import { HighPriorityFeed } from "./high-priority-feed";
 import { NetworkAwareLoader } from "@/components/ui/network-aware-loader";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { getCachedThreads, setCachedThreads } from "@/lib/client-cache";
 
 const WaitingOnRadar = dynamic(
   () => import("./waiting-on-radar").then((m) => m.WaitingOnRadar),
   {
     ssr: false,
-    loading: () => (
-      <div className="glass-card rounded-2xl p-6 h-48 skeleton-shimmer" />
-    ),
+    loading: () => <div className="glass-card rounded-2xl p-6 h-48 skeleton-shimmer" />,
   }
+);
+
+const Liquid3DOrb = dynamic(
+  () => import("@/components/ui/liquid-3d-orb").then((m) => m.Liquid3DOrb),
+  { ssr: false }
 );
 
 interface DashboardClientViewProps {
@@ -104,7 +107,7 @@ export function DashboardClientView({ initialBriefing }: DashboardClientViewProp
   if (isLoading && threads.length === 0) {
     return (
       <NetworkAwareLoader
-        title="Preparing your briefing..."
+        title="Preparing your overview..."
         onRetry={() => window.location.reload()}
       />
     );
@@ -119,24 +122,23 @@ export function DashboardClientView({ initialBriefing }: DashboardClientViewProp
   );
   const urgentCount = urgentThreads.length;
   const unreadCount = activeThreads.filter((t) => t.isUnread).length;
-  const analyzedCount = activeThreads.filter((t) => Boolean(t.analyzedAt)).length;
+  const handledCount = threads.filter((t) => t.isArchived).length;
 
   const headline =
     activeThreads.length === 0
-      ? "Your inbox is syncing."
+      ? "Syncing your inbox."
       : urgentCount > 0
-      ? `${urgentCount} ${urgentCount === 1 ? "priority needs" : "priorities need"} your attention.`
+      ? `${urgentCount} ${urgentCount === 1 ? "message needs" : "messages need"} your reply.`
       : "Your inbox is calm and clear.";
 
   return (
-    <div className="p-6 md:p-10 space-y-8 max-w-5xl mx-auto">
-      {/* 1. Apple-Minimal Hero Briefing */}
-      <section className="glass-card rounded-3xl p-7 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-2.5 max-w-xl">
-          <div className="inline-flex items-center space-x-1.5 rounded-full bg-[var(--status-ai-subtle)] border border-[var(--status-ai-border)] px-3 py-1 text-[11px] font-medium text-[var(--status-ai)]">
-            <Sparkles className="h-3 w-3" />
-            <span>{briefing.date}</span>
-          </div>
+    <div className="p-6 md:p-10 space-y-8 max-w-5xl mx-auto animate-enter">
+      {/* 1. Apple-Minimal Hero with Live 3D Interactive Orb */}
+      <section className="glass-card rounded-3xl px-7 py-6 md:px-9 md:py-7 flex flex-col md:flex-row md:items-center justify-between gap-6 overflow-hidden">
+        <div className="space-y-3 max-w-lg">
+          <span className="inline-block text-[11px] font-medium text-[var(--text-muted)] tracking-wide">
+            {briefing.date}
+          </span>
           <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-[var(--text-primary)] leading-tight">
             {headline}
           </h2>
@@ -145,28 +147,32 @@ export function DashboardClientView({ initialBriefing }: DashboardClientViewProp
               ? `${unreadCount} unread across ${activeThreads.length} active conversations.`
               : briefing.digestSummary}
           </p>
+          <div className="pt-1">
+            <Link
+              href="/inbox?view=focused"
+              className="inline-flex items-center space-x-2 rounded-full bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition-all"
+            >
+              <span>Review Focused</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </div>
 
-        <div className="flex items-center space-x-3 shrink-0">
-          <Link
-            href="/inbox?view=focused"
-            className="inline-flex items-center space-x-2 rounded-full bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition-all"
-          >
-            <span>Review Focused</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+        {/* Live 3D Gyroscope Glass Orb */}
+        <div className="hidden sm:flex items-center justify-center shrink-0 -my-4">
+          <Liquid3DOrb size={156} />
         </div>
       </section>
 
-      {/* 2. Three Whisper-Quiet Pastel Stat Pills */}
+      {/* 2. Three Calm Glass Metric Tiles (Zero AI Buzzwords) */}
       <section className="grid grid-cols-3 gap-3 md:gap-4">
         <Link
           href="/inbox?view=focused"
-          className="glass-card rounded-2xl p-4 md:p-5 hover:border-[var(--border-hover)] transition-all"
+          className="glass-card rounded-2xl p-4 md:p-5 hover:-translate-y-0.5 transition-all"
         >
           <div className="flex items-center space-x-2">
             <span className="h-2 w-2 rounded-full bg-[var(--status-urgent)]" />
-            <span className="text-xs font-medium text-[var(--text-secondary)]">Urgent</span>
+            <span className="text-xs font-medium text-[var(--text-secondary)]">Needs Attention</span>
           </div>
           <p className="mt-2 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
             {urgentCount}
@@ -175,7 +181,7 @@ export function DashboardClientView({ initialBriefing }: DashboardClientViewProp
 
         <Link
           href="/inbox?view=inbox"
-          className="glass-card rounded-2xl p-4 md:p-5 hover:border-[var(--border-hover)] transition-all"
+          className="glass-card rounded-2xl p-4 md:p-5 hover:-translate-y-0.5 transition-all"
         >
           <div className="flex items-center space-x-2">
             <span className="h-2 w-2 rounded-full bg-[var(--accent-primary)]" />
@@ -187,15 +193,15 @@ export function DashboardClientView({ initialBriefing }: DashboardClientViewProp
         </Link>
 
         <Link
-          href="/insights"
-          className="glass-card rounded-2xl p-4 md:p-5 hover:border-[var(--border-hover)] transition-all"
+          href="/inbox?view=archived"
+          className="glass-card rounded-2xl p-4 md:p-5 hover:-translate-y-0.5 transition-all"
         >
           <div className="flex items-center space-x-2">
             <span className="h-2 w-2 rounded-full bg-[var(--status-success)]" />
-            <span className="text-xs font-medium text-[var(--text-secondary)]">AI Triaged</span>
+            <span className="text-xs font-medium text-[var(--text-secondary)]">Archived</span>
           </div>
           <p className="mt-2 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-            {analyzedCount}
+            {handledCount}
           </p>
         </Link>
       </section>

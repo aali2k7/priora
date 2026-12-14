@@ -3,7 +3,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { MOCK_EXECUTIVE_USER } from "@/lib/mock-data";
-import { RefreshCw, LogOut, Sun, Moon, Monitor, Sparkles, SlidersHorizontal } from "lucide-react";
+import { RefreshCw, LogOut, Sun, Palette, SlidersHorizontal, Layers } from "lucide-react";
 import { useTheme, AccentTheme } from "@/components/theme-provider";
 import { authClient, useSession } from "@/lib/auth-client";
 import { clearClientCache } from "@/lib/client-cache";
@@ -15,11 +15,11 @@ const ACCENT_PRESETS: Array<{
   swatch: string;
   badge?: string;
 }> = [
-  { id: "alabaster", label: "Apple Alabaster", desc: "Clean white & cobalt", swatch: "from-[#EEF4FF] to-[#0071E3]" },
-  { id: "lavender", label: "Lavender Haze", desc: "Soft violet glass", swatch: "from-[#F3EEFF] to-[#7C3AED]" },
-  { id: "pink", label: "Blush Rose", desc: "Pastel rose mist", swatch: "from-[#FDF2F8] to-[#DB2777]" },
-  { id: "hello-kitty", label: "Hello Kitty", desc: "Kawaii pink & cream", swatch: "from-[#FFE4F0] to-[#EC4899]", badge: "🎀" },
-  { id: "cars", label: "Velocity GT", desc: "Titanium & racing red", swatch: "from-[#E2E8F0] to-[#DC2626]", badge: "🏎️" },
+  { id: "alabaster", label: "Studio White", desc: "Porcelain & cobalt", swatch: "from-[#EAF2FF] to-[#0071E3]" },
+  { id: "lavender", label: "Velvet Dusk", desc: "Soft lilac & iris", swatch: "from-[#F3EEFF] to-[#7C3AED]" },
+  { id: "pink", label: "Sakura Silk", desc: "Warm blush & rose", swatch: "from-[#FDF2F8] to-[#DB2777]" },
+  { id: "hello-kitty", label: "Kawaii Ribbon", desc: "Strawberry cream & pearl", swatch: "from-[#FFE4F0] to-[#EC4899]", badge: "🎀" },
+  { id: "cars", label: "Apex Rosso", desc: "Titanium & racing red", swatch: "from-[#E2E8F0] to-[#DC2626]", badge: "🏎️" },
 ];
 
 export default function SettingsPage() {
@@ -71,12 +71,12 @@ export default function SettingsPage() {
           Appearance & Account
         </h2>
         <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-          Tune liquid glass intensity, theme atmosphere, and connected mailbox.
+          Tune liquid glass depth, surface tone, and your connected mailbox.
         </p>
       </div>
 
-      {/* Liquid Glass Intensity Meter */}
-      <section className="glass-card rounded-3xl p-6 space-y-4">
+      {/* Liquid Glass Intensity Meter with Live Visual Preview */}
+      <section className="glass-card rounded-3xl p-6 space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]">
@@ -85,7 +85,7 @@ export default function SettingsPage() {
             <div>
               <h3 className="text-sm font-semibold">Liquid Glass Intensity</h3>
               <p className="text-xs text-[var(--text-secondary)]">
-                Adjust blur depth and surface translucency in real time.
+                Slide to morph every card from crisp matte paper to translucent glass.
               </p>
             </div>
           </div>
@@ -94,7 +94,17 @@ export default function SettingsPage() {
           </span>
         </div>
 
-        <div className="space-y-2 pt-1">
+        {/* Live Refraction Preview Strip */}
+        <div className="relative h-20 rounded-2xl overflow-hidden border border-[var(--border-subtle)] flex items-center justify-center">
+          <div className="absolute -left-6 -top-6 h-24 w-24 rounded-full bg-[var(--accent-primary)]/45 blur-md" />
+          <div className="absolute left-1/3 top-2 h-20 w-28 rounded-full bg-pink-400/45 blur-md" />
+          <div className="absolute right-6 -bottom-4 h-24 w-24 rounded-full bg-violet-400/45 blur-md" />
+          <div className="relative z-10 glass-panel rounded-xl px-5 py-2.5 text-xs font-medium text-[var(--text-primary)]">
+            Live Glass Preview — {Math.round((glassIntensity / 100) * 34)}px blur
+          </div>
+        </div>
+
+        <div className="space-y-2">
           <input
             type="range"
             min={0}
@@ -105,24 +115,50 @@ export default function SettingsPage() {
             className="w-full accent-[var(--accent-primary)] cursor-pointer"
           />
           <div className="flex justify-between text-[11px] text-[var(--text-muted)]">
-            <span>Crisp Solid (0%)</span>
-            <span>Balanced Frosted (65%)</span>
-            <span>Ultra Liquid Glass (100%)</span>
+            <span>Matte Solid (0%)</span>
+            <span>Balanced Frost (65%)</span>
+            <span>Liquid Glass (100%)</span>
           </div>
         </div>
       </section>
 
-      {/* Curated Aesthetic Themes */}
-      <section className="glass-card rounded-3xl p-6 space-y-4">
-        <div className="flex items-center space-x-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--status-ai-subtle)] text-[var(--status-ai)]">
-            <Sparkles className="h-4 w-4" />
+      {/* Surface Tone & Themes */}
+      <section className="glass-card rounded-3xl p-6 space-y-5">
+        <div className="flex items-center justify-between flex-wrap gap-3">
+          <div className="flex items-center space-x-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--status-ai-subtle)] text-[var(--status-ai)]">
+              <Palette className="h-4 w-4" />
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold">Themes & Surface Tone</h3>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Switch between Light or Titanium Gray and pick your finish.
+              </p>
+            </div>
           </div>
-          <div>
-            <h3 className="text-sm font-semibold">Atmosphere & Themes</h3>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Choose a signature pastel or motorsport finish.
-            </p>
+
+          <div className="inline-flex rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 p-1 space-x-1">
+            {[
+              { id: "light", label: "Light", icon: Sun },
+              { id: "gray", label: "Titanium Gray", icon: Layers },
+            ].map((m) => {
+              const Icon = m.icon;
+              const selected = theme === m.id;
+              return (
+                <button
+                  key={m.id}
+                  onClick={() => setTheme(m.id as "light" | "gray")}
+                  className={`inline-flex items-center space-x-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                    selected
+                      ? "bg-[var(--accent-primary)] text-white"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  <Icon className="h-3 w-3" />
+                  <span>{m.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -136,7 +172,7 @@ export default function SettingsPage() {
                 className={`flex items-center space-x-3 rounded-2xl p-3.5 text-left border transition-all cursor-pointer focus-ring ${
                   active
                     ? "border-[var(--accent-primary)] bg-[var(--accent-primary-subtle)] shadow-xs"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 hover:bg-[var(--bg-surface-hover)]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-canvas)]/50 hover:bg-[var(--bg-surface-hover)]"
                 }`}
               >
                 <span
@@ -153,35 +189,6 @@ export default function SettingsPage() {
               </button>
             );
           })}
-        </div>
-
-        {/* Light / Dark Mode Switch */}
-        <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between">
-          <span className="text-xs font-medium text-[var(--text-secondary)]">Brightness Mode</span>
-          <div className="inline-flex rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 p-1 space-x-1">
-            {[
-              { id: "light", label: "Light", icon: Sun },
-              { id: "dark", label: "Dark", icon: Moon },
-              { id: "system", label: "Auto", icon: Monitor },
-            ].map((m) => {
-              const Icon = m.icon;
-              const selected = theme === m.id;
-              return (
-                <button
-                  key={m.id}
-                  onClick={() => setTheme(m.id as "light" | "dark" | "system")}
-                  className={`inline-flex items-center space-x-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                    selected
-                      ? "bg-[var(--accent-primary)] text-white"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  <Icon className="h-3 w-3" />
-                  <span>{m.label}</span>
-                </button>
-              );
-            })}
-          </div>
         </div>
       </section>
 

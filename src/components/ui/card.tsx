@@ -8,10 +8,8 @@ export const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors",
-      variant === "default" && "shadow-xs",
-      variant === "surface" && "bg-[var(--bg-surface)]",
-      variant === "panel" && "rounded-lg bg-[var(--bg-surface)] shadow-sm",
+      "rounded-2xl glass-card text-[var(--text-primary)]",
+      variant === "panel" && "glass-panel",
       className
     )}
     {...props}

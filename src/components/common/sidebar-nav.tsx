@@ -172,52 +172,47 @@ function SidebarNavContent({ urgentCount = 0, onOpenCompose }: SidebarNavContent
           "hidden lg:flex shrink-0 min-h-screen select-none"
         )}
       >
-        {/* Minimal Brand Header */}
+        {/* Minimal Brand Header + Subtle Compose Icon */}
         <div className="flex h-14 items-center justify-between px-4">
           {!isCollapsed ? (
-            <Link href="/dashboard" className="flex items-center space-x-2.5">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent-primary)] text-white font-semibold text-xs shadow-xs">
-                P
-              </div>
+            <Link href="/dashboard" className="flex items-center space-x-2">
+              <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent-primary)] shadow-xs" />
               <span className="text-[15px] font-semibold tracking-tight text-[var(--text-primary)]">
                 Priora
               </span>
             </Link>
           ) : (
-            <div className="mx-auto flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent-primary)] text-white font-semibold text-xs shadow-xs">
-              P
-            </div>
+            <Link
+              href="/dashboard"
+              className="mx-auto h-3 w-3 rounded-full bg-[var(--accent-primary)]"
+              title="Priora"
+            />
           )}
 
-          <button
-            onClick={() => setIsCollapsed(!isCollapsed)}
-            className="hidden lg:flex h-6 w-6 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] focus-ring transition-colors cursor-pointer"
-            title={isCollapsed ? "Expand" : "Collapse"}
-          >
-            {isCollapsed ? (
-              <ChevronRight className="h-3.5 w-3.5" />
-            ) : (
-              <ChevronLeft className="h-3.5 w-3.5" />
+          <div className="flex items-center space-x-1">
+            {!isCollapsed && onOpenCompose && (
+              <button
+                onClick={onOpenCompose}
+                className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--accent-primary)] focus-ring transition-colors cursor-pointer"
+                title="Compose (C)"
+                aria-label="Compose"
+              >
+                <PenSquare className="h-3.5 w-3.5" />
+              </button>
             )}
-          </button>
-        </div>
-
-        {/* Clean Pill Compose Button */}
-        {onOpenCompose && (
-          <div className="px-3 pb-3">
             <button
-              onClick={onOpenCompose}
-              className={cn(
-                "flex w-full items-center justify-center space-x-2 rounded-full bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white py-2 text-xs font-medium shadow-xs transition-all cursor-pointer focus-ring",
-                isCollapsed && "px-0"
-              )}
-              title="New Message (C)"
+              onClick={() => setIsCollapsed(!isCollapsed)}
+              className="hidden lg:flex h-7 w-7 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] focus-ring transition-colors cursor-pointer"
+              title={isCollapsed ? "Expand" : "Collapse"}
             >
-              <PenSquare className="h-3.5 w-3.5 shrink-0" />
-              {!isCollapsed && <span>New Message</span>}
+              {isCollapsed ? (
+                <ChevronRight className="h-3.5 w-3.5" />
+              ) : (
+                <ChevronLeft className="h-3.5 w-3.5" />
+              )}
             </button>
           </div>
-        )}
+        </div>
 
         {/* Navigation Links */}
         <nav className="flex-1 py-2 px-3 space-y-5 overflow-y-auto custom-scrollbar">

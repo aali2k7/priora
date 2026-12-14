@@ -2,13 +2,13 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 
-export type Theme = "light" | "dark" | "system";
+export type Theme = "light" | "gray";
 export type AccentTheme = "alabaster" | "lavender" | "pink" | "hello-kitty" | "cars";
 
 interface ThemeContextType {
   theme: Theme;
   setTheme: (theme: Theme) => void;
-  resolvedTheme: "light" | "dark";
+  resolvedTheme: "light" | "gray";
   accentTheme: AccentTheme;
   setAccentTheme: (theme: AccentTheme) => void;
   glassIntensity: number;
@@ -22,10 +22,8 @@ const VALID_ACCENTS: AccentTheme[] = ["alabaster", "lavender", "pink", "hello-ki
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
     if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("priora-theme") as Theme | null;
-      if (stored && ["light", "dark", "system"].includes(stored)) {
-        return stored;
-      }
+      const stored = localStorage.getItem("priora-theme");
+      if (stored === "gray") return "gray";
     }
     return "light";
   });
@@ -50,44 +48,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return 75;
   });
 
-  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
-
   useEffect(() => {
     const root = document.documentElement;
-
-    const applyTheme = () => {
-      let activeTheme: "light" | "dark" = "light";
-
-      if (theme === "system") {
-        activeTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light";
-      } else {
-        activeTheme = theme;
-      }
-
-      setResolvedTheme(activeTheme);
-
-      if (activeTheme === "dark") {
-        root.classList.add("dark");
-        root.classList.remove("light");
-        root.style.colorScheme = "dark";
-      } else {
-        root.classList.add("light");
-        root.classList.remove("dark");
-        root.style.colorScheme = "light";
-      }
-    };
-
-    applyTheme();
-
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    const handleChange = () => {
-      if (theme === "system") applyTheme();
-    };
-
-    mediaQuery.addEventListener("change", handleChange);
-    return () => mediaQuery.removeEventListener("change", handleChange);
+    root.classList.remove("dark", "light", "gray");
+    root.classList.add(theme);
+    root.style.colorScheme = "light";
   }, [theme]);
 
   useEffect(() => {
@@ -98,14 +63,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const root = document.documentElement;
     const ratio = Math.max(0, Math.min(100, glassIntensity)) / 100;
-    const blurPx = Math.round(ratio * 28);
-    const alphaLight = (0.96 - ratio * 0.34).toFixed(2);
-    const alphaDark = (0.94 - ratio * 0.30).toFixed(2);
-    const satPct = Math.round(100 + ratio * 95);
+    const blurPx = Math.round(ratio * 34);
+    const alphaLight = (0.98 - ratio * 0.64).toFixed(2); // 0.98 solid -> 0.34 ultra liquid glass
+    const alphaGray = (0.96 - ratio * 0.58).toFixed(2);
+    const borderAlpha = (0.08 + ratio * 0.52).toFixed(2);
+    const satPct = Math.round(100 + ratio * 115);
 
     root.style.setProperty("--glass-blur", `${blurPx}px`);
     root.style.setProperty("--glass-alpha-light", alphaLight);
-    root.style.setProperty("--glass-alpha-dark", alphaDark);
+    root.style.setProperty("--glass-alpha-gray", alphaGray);
+    root.style.setProperty("--glass-border-alpha", borderAlpha);
     root.style.setProperty("--glass-sat", `${satPct}%`);
   }, [glassIntensity]);
 
@@ -130,7 +97,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       value={{
         theme,
         setTheme,
-        resolvedTheme,
+        resolvedTheme: theme,
         accentTheme,
         setAccentTheme,
         glassIntensity,

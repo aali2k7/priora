@@ -1,41 +1,42 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   PRIORA APPLE-MINIMAL LIQUID GLASS DESIGN SYSTEM
-   Dynamic Glassmorphic Intensity + Curated Pastel & Motorsport Themes
+   PRIORA LIQUID GLASS DESIGN SYSTEM
+   Reactive Glass Intensity + Light / Titanium Gray + 5 Curated Themes
    ========================================================================== */
 
-@variant dark (&:where(.dark, .dark *));
-
 :root {
-  --glass-blur: 21px;
-  --glass-alpha-light: 0.72;
-  --glass-alpha-dark: 0.72;
-  --glass-sat: 172%;
+  --glass-blur: 25px;
+  --glass-alpha-light: 0.50;
+  --glass-alpha-gray: 0.54;
+  --glass-border-alpha: 0.48;
+  --glass-sat: 186%;
 
-  --bg-canvas: #FBFBFD;
+  --bg-canvas: #F5F6FA;
   --bg-surface: rgba(255, 255, 255, var(--glass-alpha-light));
-  --bg-surface-hover: rgba(245, 245, 247, 0.88);
-  --bg-surface-active: rgba(235, 237, 242, 0.92);
-  --bg-surface-selected: #EEF4FF;
+  --bg-surface-hover: rgba(255, 255, 255, 0.78);
+  --bg-surface-active: rgba(235, 238, 245, 0.85);
+  --bg-surface-selected: rgba(232, 241, 255, 0.85);
 
   --border-subtle: rgba(15, 23, 42, 0.08);
-  --border-hover: rgba(15, 23, 42, 0.15);
+  --border-hover: rgba(15, 23, 42, 0.16);
   --border-strong: rgba(15, 23, 42, 0.24);
+  --glass-rim: rgba(255, 255, 255, var(--glass-border-alpha));
 
   --text-primary: #1D1D1F;
   --text-secondary: #515154;
   --text-muted: #86868B;
 
-  /* Default Apple Cobalt */
+  /* Studio White Accent */
   --accent-primary: #0071E3;
   --accent-primary-hover: #0062C4;
-  --accent-primary-subtle: #EEF4FF;
-  --accent-primary-border: #CFE0FC;
+  --accent-primary-subtle: #EAF2FF;
+  --accent-primary-border: #C7DCFC;
 
-  --mesh-1: rgba(219, 234, 254, 0.62);
-  --mesh-2: rgba(254, 232, 224, 0.48);
-  --mesh-3: rgba(237, 233, 254, 0.40);
+  /* Vivid Pastel Mesh Orbs Behind Glass */
+  --mesh-1: rgba(147, 197, 253, 0.55);
+  --mesh-2: rgba(253, 186, 168, 0.46);
+  --mesh-3: rgba(196, 181, 253, 0.45);
 
   /* Semantic Pastel Pills */
   --status-urgent: #C93B4B;
@@ -55,40 +56,57 @@
   --status-ai-border: #DDD2FC;
 
   --shadow-subtle: 0 1px 2px rgba(15, 23, 42, 0.03);
-  --shadow-card: 0 6px 24px -4px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.02);
-  --shadow-elevation: 0 16px 40px -8px rgba(15, 23, 42, 0.10);
+  --shadow-card: 0 10px 30px -6px rgba(15, 23, 42, 0.07), inset 0 1px 0 0 rgba(255, 255, 255, 0.65);
+  --shadow-elevation: 0 20px 44px -10px rgba(15, 23, 42, 0.12), inset 0 1px 0 0 rgba(255, 255, 255, 0.75);
 }
 
-/* 1. Lavender Haze (Purplish) */
+/* Titanium Gray Mode (Neutral Architectural Slate Gray — Not Dark Mode) */
+html.gray {
+  --bg-canvas: #DDE0E6;
+  --bg-surface: rgba(238, 240, 244, var(--glass-alpha-gray));
+  --bg-surface-hover: rgba(248, 249, 251, 0.78);
+  --bg-surface-active: rgba(218, 222, 230, 0.85);
+  --bg-surface-selected: rgba(220, 231, 248, 0.85);
+  --border-subtle: rgba(15, 23, 42, 0.11);
+  --border-hover: rgba(15, 23, 42, 0.20);
+  --text-primary: #18181B;
+  --text-secondary: #3F3F46;
+  --text-muted: #63636B;
+  --mesh-1: rgba(165, 180, 212, 0.55);
+  --mesh-2: rgba(203, 213, 225, 0.65);
+  --mesh-3: rgba(186, 198, 220, 0.50);
+}
+
+/* 1. Velvet Dusk (Lavender) */
 html[data-accent-theme="lavender"] {
-  --bg-canvas: #FAF9FF;
-  --bg-surface-selected: #F3EEFF;
+  --bg-canvas: #F5F2FF;
+  --bg-surface-selected: rgba(237, 233, 254, 0.86);
   --accent-primary: #7C3AED;
   --accent-primary-hover: #6D28D9;
   --accent-primary-subtle: #F3EEFF;
   --accent-primary-border: #DDD2FC;
-  --mesh-1: rgba(221, 214, 254, 0.68);
-  --mesh-2: rgba(233, 213, 255, 0.52);
-  --mesh-3: rgba(219, 234, 254, 0.45);
+  --mesh-1: rgba(196, 181, 253, 0.65);
+  --mesh-2: rgba(233, 213, 255, 0.58);
+  --mesh-3: rgba(165, 180, 252, 0.50);
 }
 
-/* 2. Blush Rose (Pink) */
+/* 2. Sakura Silk (Pink) */
 html[data-accent-theme="pink"] {
-  --bg-canvas: #FFF9FB;
-  --bg-surface-selected: #FDF2F8;
+  --bg-canvas: #FFF3F8;
+  --bg-surface-selected: rgba(252, 231, 243, 0.86);
   --accent-primary: #DB2777;
   --accent-primary-hover: #BE185D;
   --accent-primary-subtle: #FDF2F8;
   --accent-primary-border: #FBCFE8;
-  --mesh-1: rgba(252, 231, 243, 0.72);
-  --mesh-2: rgba(255, 228, 230, 0.55);
-  --mesh-3: rgba(243, 232, 255, 0.42);
+  --mesh-1: rgba(249, 168, 212, 0.62);
+  --mesh-2: rgba(254, 205, 211, 0.56);
+  --mesh-3: rgba(221, 214, 254, 0.48);
 }
 
-/* 3. Hello Kitty (Kawaii Strawberry & Cream) */
+/* 3. Kawaii Ribbon (Hello Kitty Pastel) */
 html[data-accent-theme="hello-kitty"] {
-  --bg-canvas: #FFF6FA;
-  --bg-surface-selected: #FFE4F0;
+  --bg-canvas: #FFF0F6;
+  --bg-surface-selected: rgba(255, 228, 240, 0.88);
   --accent-primary: #EC4899;
   --accent-primary-hover: #DB2777;
   --accent-primary-subtle: #FFE8F3;
@@ -96,15 +114,15 @@ html[data-accent-theme="hello-kitty"] {
   --status-ai: #E11D48;
   --status-ai-subtle: #FFF1F2;
   --status-ai-border: #FECDD3;
-  --mesh-1: rgba(251, 207, 232, 0.72);
-  --mesh-2: rgba(254, 240, 138, 0.28);
-  --mesh-3: rgba(254, 205, 211, 0.55);
+  --mesh-1: rgba(244, 114, 182, 0.48);
+  --mesh-2: rgba(253, 224, 71, 0.34);
+  --mesh-3: rgba(251, 113, 133, 0.42);
 }
 
-/* 4. Velocity GT (Cars / Motorsport) */
+/* 4. Apex Rosso (Motorsport / Cars) */
 html[data-accent-theme="cars"] {
-  --bg-canvas: #F4F5F7;
-  --bg-surface-selected: #FEF2F2;
+  --bg-canvas: #ECEDF0;
+  --bg-surface-selected: rgba(254, 226, 226, 0.85);
   --accent-primary: #DC2626;
   --accent-primary-hover: #B91C1C;
   --accent-primary-subtle: #FEF2F2;
@@ -112,51 +130,16 @@ html[data-accent-theme="cars"] {
   --status-ai: #1E293B;
   --status-ai-subtle: #F1F5F9;
   --status-ai-border: #CBD5E1;
-  --mesh-1: rgba(226, 232, 240, 0.78);
-  --mesh-2: rgba(254, 202, 202, 0.42);
-  --mesh-3: rgba(254, 243, 199, 0.38);
+  --mesh-1: rgba(148, 163, 184, 0.55);
+  --mesh-2: rgba(248, 113, 113, 0.42);
+  --mesh-3: rgba(251, 191, 36, 0.32);
 }
 
-.dark {
-  --bg-canvas: #121316;
-  --bg-surface: rgba(28, 29, 34, var(--glass-alpha-dark));
-  --bg-surface-hover: rgba(39, 41, 48, 0.90);
-  --bg-surface-active: rgba(48, 50, 58, 0.95);
-  --bg-surface-selected: rgba(48, 86, 145, 0.24);
-
-  --border-subtle: rgba(255, 255, 255, 0.09);
-  --border-hover: rgba(255, 255, 255, 0.16);
-  --border-strong: rgba(255, 255, 255, 0.24);
-
-  --text-primary: #F5F5F7;
-  --text-secondary: #A1A1A6;
-  --text-muted: #6E6E73;
-
-  --accent-primary: #5BA4F7;
-  --accent-primary-hover: #7BB7FA;
-  --accent-primary-subtle: rgba(91, 164, 247, 0.14);
-  --accent-primary-border: rgba(91, 164, 247, 0.28);
-
-  --status-urgent: #F27C88;
-  --status-urgent-subtle: rgba(242, 124, 136, 0.14);
-  --status-urgent-border: rgba(242, 124, 136, 0.28);
-
-  --status-action: #F0A965;
-  --status-action-subtle: rgba(240, 169, 101, 0.14);
-  --status-action-border: rgba(240, 169, 101, 0.28);
-
-  --status-success: #5BC4A0;
-  --status-success-subtle: rgba(91, 196, 160, 0.14);
-  --status-success-border: rgba(91, 196, 160, 0.28);
-
-  --status-ai: #B197FC;
-  --status-ai-subtle: rgba(177, 151, 252, 0.14);
-  --status-ai-border: rgba(177, 151, 252, 0.28);
-
-  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-card: 0 6px 24px -4px rgba(0, 0, 0, 0.4);
-  --shadow-elevation: 0 14px 36px -6px rgba(0, 0, 0, 0.55);
-}
+html.gray[data-accent-theme="alabaster"] { --bg-canvas: #DDE0E6; }
+html.gray[data-accent-theme="lavender"] { --bg-canvas: #E0DCEB; }
+html.gray[data-accent-theme="pink"] { --bg-canvas: #E8DCE2; }
+html.gray[data-accent-theme="hello-kitty"] { --bg-canvas: #EAD9E2; }
+html.gray[data-accent-theme="cars"] { --bg-canvas: #D7D9DF; }
 
 @theme {
   --color-background: var(--bg-canvas);
@@ -187,11 +170,16 @@ html[data-accent-theme="cars"] {
 
 @keyframes floatSlow {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(0, -10px, 0) scale(1.02); }
+  50% { transform: translate3d(0, -14px, 0) scale(1.03); }
+}
+
+@keyframes orbDrift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(24px, -18px, 0) rotate(6deg); }
 }
 
 @keyframes fadeSlideUp {
-  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
@@ -213,9 +201,9 @@ html[data-accent-theme="cars"] {
   body {
     background-color: var(--bg-canvas);
     background-image:
-      radial-gradient(at 12% 8%, var(--mesh-1) 0px, transparent 44%),
-      radial-gradient(at 88% 12%, var(--mesh-2) 0px, transparent 42%),
-      radial-gradient(at 50% 90%, var(--mesh-3) 0px, transparent 48%);
+      radial-gradient(at 14% 12%, var(--mesh-1) 0px, transparent 46%),
+      radial-gradient(at 86% 16%, var(--mesh-2) 0px, transparent 44%),
+      radial-gradient(at 52% 88%, var(--mesh-3) 0px, transparent 50%);
     background-attachment: fixed;
     color: var(--text-primary);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -225,45 +213,45 @@ html[data-accent-theme="cars"] {
     -moz-osx-font-smoothing: grayscale;
     transition: background-color 240ms ease;
   }
-
-  .dark body,
-  html.dark body {
-    background-image:
-      radial-gradient(at 15% 10%, rgba(37, 99, 235, 0.12) 0px, transparent 45%),
-      radial-gradient(at 85% 15%, rgba(124, 58, 237, 0.10) 0px, transparent 45%);
-  }
 }
 
 @layer utilities {
   .glass-panel {
-    background: var(--bg-surface);
+    background-color: var(--bg-surface);
     backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
-    border: 1px solid var(--border-subtle);
+    border: 1px solid var(--glass-rim);
     box-shadow: var(--shadow-card);
+    transition: background-color 180ms ease, backdrop-filter 180ms ease, border-color 180ms ease;
   }
 
   .glass-card {
-    background: var(--bg-surface);
+    background-color: var(--bg-surface);
     backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
-    border: 1px solid var(--border-subtle);
+    border: 1px solid var(--glass-rim);
     box-shadow: var(--shadow-card);
+    transition: background-color 180ms ease, backdrop-filter 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .animate-float-slow {
-    animation: floatSlow 6s ease-in-out infinite;
+    animation: floatSlow 6.5s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .animate-orb-drift {
+    animation: orbDrift 14s ease-in-out infinite;
     will-change: transform;
   }
 
   .animate-enter {
-    animation: fadeSlideUp 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: fadeSlideUp 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .skeleton-shimmer {
-    background: linear-gradient(90deg, rgba(15, 23, 42, 0.04) 25%, rgba(15, 23, 42, 0.09) 50%, rgba(15, 23, 42, 0.04) 75%);
+    background: linear-gradient(90deg, rgba(15, 23, 42, 0.04) 25%, rgba(15, 23, 42, 0.10) 50%, rgba(15, 23, 42, 0.04) 75%);
     background-size: 200% 100%;
-    animation: shimmerSweep 1.6s infinite linear;
+    animation: shimmerSweep 1.5s infinite linear;
   }
 
   .focus-ring {

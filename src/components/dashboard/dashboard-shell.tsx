@@ -48,7 +48,23 @@ export function DashboardShell({ children }: DashboardShellProps) {
   }, []);
 
   return (
-    <div className="flex min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] antialiased transition-colors duration-150">
+    <div className="relative flex min-h-screen text-[var(--text-primary)] antialiased transition-colors duration-150">
+      {/* Ambient Drifting Pastel Depth Shapes (Visible Through Frosted Glass Cards) */}
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div
+          className="animate-orb-drift absolute -top-24 left-1/4 h-96 w-96 rounded-full blur-3xl opacity-65"
+          style={{ background: "var(--mesh-1)" }}
+        />
+        <div
+          className="animate-float-slow absolute top-1/3 right-12 h-80 w-80 rounded-full blur-3xl opacity-60"
+          style={{ background: "var(--mesh-2)" }}
+        />
+        <div
+          className="animate-orb-drift absolute -bottom-24 left-1/3 h-96 w-96 rounded-full blur-3xl opacity-55"
+          style={{ background: "var(--mesh-3)" }}
+        />
+      </div>
+
       {/* Navigation Sidebar (Fixed Width, Visual Separation) */}
       <SidebarNav onOpenCompose={() => setIsComposeOpen(true)} />
 

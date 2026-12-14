@@ -198,26 +198,21 @@ export function ScheduledOutboxView() {
   const scheduledCount = items.filter((i) => i.status === "SCHEDULED").length;
 
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-[var(--bg-canvas)]">
-      {/* Header Bar */}
-      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-4">
-        <div className="flex items-center space-x-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#3F5F8F]/10 text-[#3F5F8F] dark:bg-[#7CA1D8]/10 dark:text-[#7CA1D8]">
-            <Clock className="h-4 w-4" />
+    <div className="p-6 md:p-10 max-w-5xl mx-auto flex flex-col h-full overflow-y-auto custom-scrollbar space-y-6 animate-enter">
+      {/* Clean Frosted Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div className="flex items-center space-x-2.5">
+            <h2 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+              Scheduled Outbox
+            </h2>
+            <span className="rounded-full bg-[var(--accent-primary-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--accent-primary)]">
+              {scheduledCount} queued
+            </span>
           </div>
-          <div>
-            <div className="flex items-center space-x-2">
-              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-                Scheduled Outbox
-              </h2>
-              <span className="rounded-full bg-[#3F5F8F]/10 px-2 py-0.5 text-[10px] font-bold text-[#3F5F8F] dark:bg-[#7CA1D8]/10 dark:text-[#7CA1D8]">
-                {scheduledCount} pending
-              </span>
-            </div>
-            <p className="text-[11px] text-[var(--text-secondary)]">
-              Emails queued for asynchronous automated dispatch via Gmail API
-            </p>
-          </div>
+          <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+            Messages waiting to send at their scheduled time.
+          </p>
         </div>
 
         <div className="flex items-center space-x-2">
@@ -226,21 +221,21 @@ export function ScheduledOutboxView() {
             size="sm"
             onClick={fetchScheduled}
             disabled={isLoading}
-            className="text-xs space-x-1"
+            className="rounded-full px-3.5 text-xs space-x-1.5"
           >
-            <RefreshCw className={`h-3 w-3 ${isLoading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? "animate-spin" : ""}`} />
             <span>Refresh</span>
           </Button>
 
           <Button
-            variant="outline"
+            variant="primary"
             size="sm"
             onClick={handleProcessDueNow}
             disabled={isProcessing}
-            className="text-xs space-x-1"
+            className="rounded-full px-4 text-xs space-x-1.5"
           >
-            <Play className={`h-3 w-3 ${isProcessing ? "animate-spin text-[#3F5F8F]" : ""}`} />
-            <span>Process Due Now</span>
+            <Play className={`h-3.5 w-3.5 ${isProcessing ? "animate-spin" : ""}`} />
+            <span>Send Due Now</span>
           </Button>
         </div>
       </div>
