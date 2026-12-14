@@ -184,18 +184,18 @@ export function ThreadReader({ thread, onThreadUpdated, autoOpenReply }: ThreadR
             </p>
           </div>
 
-          {/* Action Toolbar */}
-          <div className="flex items-center space-x-1.5 shrink-0">
+          {/* Clean Minimal Action Toolbar */}
+          <div className="flex items-center space-x-2 shrink-0">
             <Button
               variant="outline"
               size="sm"
               onClick={handleArchive}
               disabled={isArchiving}
               title="Archive Thread (E)"
+              className="rounded-full px-3.5"
             >
-              <Archive className="h-3 w-3 mr-1 text-[var(--text-muted)]" />
+              <Archive className="h-3.5 w-3.5 mr-1.5 text-[var(--text-muted)]" />
               <span>Archive</span>
-              <ShortcutKey className="ml-1">E</ShortcutKey>
             </Button>
 
             <Button
@@ -204,10 +204,10 @@ export function ThreadReader({ thread, onThreadUpdated, autoOpenReply }: ThreadR
               onClick={handleSnooze}
               disabled={isSnoozing}
               title="Snooze Thread (S)"
+              className="rounded-full px-3.5"
             >
-              <Clock className="h-3 w-3 mr-1 text-[var(--text-muted)]" />
+              <Clock className="h-3.5 w-3.5 mr-1.5 text-[var(--text-muted)]" />
               <span>Snooze</span>
-              <ShortcutKey className="ml-1">S</ShortcutKey>
             </Button>
 
             {!isReplyOpen && (
@@ -215,10 +215,10 @@ export function ThreadReader({ thread, onThreadUpdated, autoOpenReply }: ThreadR
                 variant="primary"
                 size="sm"
                 onClick={() => setIsReplyOpen(true)}
+                className="rounded-full px-4"
               >
-                <Reply className="h-3 w-3 mr-1" />
+                <Reply className="h-3.5 w-3.5 mr-1.5" />
                 <span>Reply</span>
-                <ShortcutKey className="ml-1 text-white/70">R</ShortcutKey>
               </Button>
             )}
           </div>

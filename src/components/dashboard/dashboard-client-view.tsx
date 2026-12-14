@@ -4,17 +4,9 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { EmailThread } from "@/types/email";
 import { ExecutiveBriefing } from "@/types/ai";
-import { BriefingBanner } from "./briefing-banner";
 import { HighPriorityFeed } from "./high-priority-feed";
 import { WaitingOnRadar } from "./waiting-on-radar";
-import {
-  RefreshCw,
-  Zap,
-  Mail,
-  Sparkles,
-  CheckCircle2,
-  ArrowUpRight,
-} from "lucide-react";
+import { RefreshCw, ArrowRight, Sparkles } from "lucide-react";
 import { getCachedThreads, setCachedThreads } from "@/lib/client-cache";
 
 interface DashboardClientViewProps {
@@ -26,9 +18,7 @@ export function DashboardClientView({ initialBriefing }: DashboardClientViewProp
   const [briefing, setBriefing] = useState<ExecutiveBriefing>(initialBriefing);
   const [isLoading, setIsLoading] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
 
-  // Restore cached threads immediately on mount
   useEffect(() => {
     const cached = getCachedThreads();
     if (cached && cached.length > 0) {
@@ -71,10 +61,7 @@ export function DashboardClientView({ initialBriefing }: DashboardClientViewProp
 
     loadData();
 
-    const handleRefresh = () => {
-      loadData();
-    };
-
+    const handleRefresh = () => loadData();
     window.addEventListener("priora-email-synced", handleRefresh);
     window.addEventListener("priora-email-sent", handleRefresh);
 
@@ -88,81 +75,27 @@ export function DashboardClientView({ initialBriefing }: DashboardClientViewProp
             loadData();
           }
         } catch {
-          // ignore heartbeat
+          // heartbeat
         }
       };
-    } catch (sseErr) {
-      console.warn("[Dashboard] SSE connection warning:", sseErr);
+    } catch {
+      // ignore
     }
 
     return () => {
       ignore = true;
       window.removeEventListener("priora-email-synced", handleRefresh);
       window.removeEventListener("priora-email-sent", handleRefresh);
-      if (eventSource) {
-        eventSource.close();
-      }
+      if (eventSource) eventSource.close();
     };
   }, []);
 
-  // One-time sync check if threads list is empty and initial sync is running
-  useEffect(() => {
-    if (!isSyncing || threads.length > 0) return;
-
-    let ignore = false;
-    const timerId = setTimeout(async () => {
-      try {
-        const res = await fetch("/api/gmail/threads");
-        if (res.ok && !ignore) {
-          const data = await res.json();
-          setIsSyncing(!!data.isSyncing);
-          if (data.threads && data.threads.length > 0) {
-            setThreads(data.threads);
-            setCachedThreads(data.threads);
-          }
-        }
-      } catch (err) {
-        console.error("[Dashboard] Error checking initial sync:", err);
-      }
-    }, 4500);
-
-    return () => {
-      ignore = true;
-      clearTimeout(timerId);
-    };
-  }, [isSyncing, threads.length]);
-
-  const handleSyncAndAnalyze = async () => {
-    setIsAnalyzing(true);
-    try {
-      await fetch("/api/gmail/sync", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ force: true }),
-      });
-      window.dispatchEvent(new CustomEvent("priora-email-synced"));
-    } catch (err) {
-      console.error("[Dashboard] Sync trigger error:", err);
-    } finally {
-      setIsAnalyzing(false);
-    }
-  };
-
   if (isLoading && threads.length === 0) {
     return (
-      <div className="flex h-72 flex-col items-center justify-center p-8 text-center">
-        <div className="flex flex-col items-center space-y-3 max-w-sm">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]">
-            <RefreshCw className="h-5 w-5 animate-spin" />
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-              Loading Executive Command Center
-            </h3>
-            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-              Syncing threads and AI priority signals...
-            </p>
-          </div>
+      <div className="flex h-72 items-center justify-center p-8">
+        <div className="flex items-center space-x-2.5 text-xs text-[var(--text-secondary)]">
+          <RefreshCw className="h-4 w-4 animate-spin text-[var(--accent-primary)]" />
+          <span>Preparing your briefing...</span>
         </div>
       </div>
     );
@@ -179,115 +112,87 @@ export function DashboardClientView({ initialBriefing }: DashboardClientViewProp
   const unreadCount = activeThreads.filter((t) => t.isUnread).length;
   const analyzedCount = activeThreads.filter((t) => Boolean(t.analyzedAt)).length;
 
-  const dynamicBriefing: ExecutiveBriefing = {
-    ...briefing,
-    digestSummary:
-      activeThreads.length > 0
-        ? urgentCount > 0
-          ? `You have ${urgentCount} urgent priority ${urgentCount === 1 ? "item" : "items"} across ${activeThreads.length} active conversations.`
-          : `All ${activeThreads.length} active conversations are under control with zero critical blockers.`
-        : briefing.digestSummary,
-    urgentItemCount: urgentCount,
-    waitingOnCount: unreadCount,
-  };
+  const headline =
+    activeThreads.length === 0
+      ? "Your inbox is syncing."
+      : urgentCount > 0
+      ? `${urgentCount} ${urgentCount === 1 ? "priority needs" : "priorities need"} your attention.`
+      : "Your inbox is calm and clear.";
 
   return (
-    <div className="p-5 md:p-7 space-y-5 max-w-6xl mx-auto">
-      {/* 1. Executive KPI Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    <div className="p-6 md:p-10 space-y-8 max-w-5xl mx-auto">
+      {/* 1. Apple-Minimal Hero Briefing */}
+      <section className="glass-card rounded-3xl p-7 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="space-y-2.5 max-w-xl">
+          <div className="inline-flex items-center space-x-1.5 rounded-full bg-[var(--status-ai-subtle)] border border-[var(--status-ai-border)] px-3 py-1 text-[11px] font-medium text-[var(--status-ai)]">
+            <Sparkles className="h-3 w-3" />
+            <span>{briefing.date}</span>
+          </div>
+          <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-[var(--text-primary)] leading-tight">
+            {headline}
+          </h2>
+          <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+            {activeThreads.length > 0
+              ? `${unreadCount} unread across ${activeThreads.length} active conversations.`
+              : briefing.digestSummary}
+          </p>
+        </div>
+
+        <div className="flex items-center space-x-3 shrink-0">
+          <Link
+            href="/inbox?view=focused"
+            className="inline-flex items-center space-x-2 rounded-full bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition-all"
+          >
+            <span>Review Focused</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </section>
+
+      {/* 2. Three Whisper-Quiet Pastel Stat Pills */}
+      <section className="grid grid-cols-3 gap-3 md:gap-4">
         <Link
           href="/inbox?view=focused"
-          className="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 hover:border-[var(--border-hover)] transition-all shadow-xs"
+          className="glass-card rounded-2xl p-4 md:p-5 hover:border-[var(--border-hover)] transition-all"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              Urgent Focus
-            </span>
-            <Zap className="h-4 w-4 text-[var(--status-urgent)]" />
+          <div className="flex items-center space-x-2">
+            <span className="h-2 w-2 rounded-full bg-[var(--status-urgent)]" />
+            <span className="text-xs font-medium text-[var(--text-secondary)]">Urgent</span>
           </div>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-              {urgentCount}
-            </span>
-            <span className="inline-flex items-center text-[11px] font-medium text-[var(--accent-primary)] group-hover:translate-x-0.5 transition-transform">
-              Triage <ArrowUpRight className="h-3 w-3 ml-0.5" />
-            </span>
-          </div>
+          <p className="mt-2 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+            {urgentCount}
+          </p>
         </Link>
 
         <Link
           href="/inbox?view=inbox"
-          className="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 hover:border-[var(--border-hover)] transition-all shadow-xs"
+          className="glass-card rounded-2xl p-4 md:p-5 hover:border-[var(--border-hover)] transition-all"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              Unread Threads
-            </span>
-            <Mail className="h-4 w-4 text-[var(--accent-primary)]" />
+          <div className="flex items-center space-x-2">
+            <span className="h-2 w-2 rounded-full bg-[var(--accent-primary)]" />
+            <span className="text-xs font-medium text-[var(--text-secondary)]">Unread</span>
           </div>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-              {unreadCount}
-            </span>
-            <span className="text-[11px] text-[var(--text-secondary)]">
-              of {activeThreads.length} active
-            </span>
-          </div>
+          <p className="mt-2 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+            {unreadCount}
+          </p>
         </Link>
 
         <Link
           href="/insights"
-          className="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 hover:border-[var(--border-hover)] transition-all shadow-xs"
+          className="glass-card rounded-2xl p-4 md:p-5 hover:border-[var(--border-hover)] transition-all"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              AI Triaged
-            </span>
-            <Sparkles className="h-4 w-4 text-[var(--status-ai)]" />
+          <div className="flex items-center space-x-2">
+            <span className="h-2 w-2 rounded-full bg-[var(--status-success)]" />
+            <span className="text-xs font-medium text-[var(--text-secondary)]">AI Triaged</span>
           </div>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-              {analyzedCount}
-            </span>
-            <span className="text-[11px] text-[var(--status-success)] font-medium">
-              {activeThreads.length > 0
-                ? `${Math.round((analyzedCount / activeThreads.length) * 100)}% scored`
-                : "Ready"}
-            </span>
-          </div>
+          <p className="mt-2 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+            {analyzedCount}
+          </p>
         </Link>
+      </section>
 
-        <button
-          onClick={handleSyncAndAnalyze}
-          disabled={isSyncing || isAnalyzing}
-          className="text-left rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 hover:border-[var(--accent-primary-border)] hover:bg-[var(--bg-surface-hover)] transition-all shadow-xs cursor-pointer disabled:opacity-70"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              Gmail Agent
-            </span>
-            {isSyncing || isAnalyzing ? (
-              <RefreshCw className="h-4 w-4 animate-spin text-[var(--accent-primary)]" />
-            ) : (
-              <CheckCircle2 className="h-4 w-4 text-[var(--status-success)]" />
-            )}
-          </div>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-sm font-semibold text-[var(--text-primary)]">
-              {isSyncing || isAnalyzing ? "Syncing..." : "Connected"}
-            </span>
-            <span className="text-[11px] font-medium text-[var(--accent-primary)]">
-              Sync Now
-            </span>
-          </div>
-        </button>
-      </div>
-
-      {/* 2. Executive Briefing Banner */}
-      <BriefingBanner briefing={dynamicBriefing} />
-
-      {/* 3. Two-Column Command Center: Priority Feed + Waiting-On Radar */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      {/* 3. Clean 2-Column Workspace */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-7">
           <HighPriorityFeed threads={urgentThreads.length > 0 ? urgentThreads : activeThreads} />
         </div>
@@ -295,6 +200,12 @@ export function DashboardClientView({ initialBriefing }: DashboardClientViewProp
           <WaitingOnRadar />
         </div>
       </div>
+
+      {isSyncing && (
+        <p className="text-center text-[11px] text-[var(--text-muted)]">
+          Syncing latest threads in background...
+        </p>
+      )}
     </div>
   );
 }

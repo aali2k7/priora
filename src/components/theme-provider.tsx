@@ -20,16 +20,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         return stored;
       }
     }
-    return "system";
+    return "light";
   });
 
-  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("dark");
+  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
     const root = document.documentElement;
 
     const applyTheme = () => {
-      let activeTheme: "light" | "dark" = "dark";
+      let activeTheme: "light" | "dark" = "light";
 
       if (theme === "system") {
         activeTheme = window.matchMedia("(prefers-color-scheme: dark)").matches

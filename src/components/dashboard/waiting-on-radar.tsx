@@ -39,42 +39,27 @@ export function WaitingOnRadar() {
   const overdueCount = items.filter((i) => i.status === "OVERDUE").length;
 
   return (
-    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
-      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
-        <div className="flex items-center space-x-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
-            <Hourglass className="h-4 w-4" />
-          </div>
-          <div>
-            <div className="flex items-center space-x-2">
-              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                Waiting-On Radar
-              </h3>
-              {overdueCount > 0 && (
-                <span className="rounded-full bg-rose-500/10 px-2 py-0.2 text-[10px] font-bold text-rose-600 dark:text-rose-400">
-                  {overdueCount} delayed
-                </span>
-              )}
-            </div>
-            <p className="text-[11px] text-[var(--text-secondary)]">
-              External bottlenecks and deliverables you are awaiting from other stakeholders
-            </p>
-          </div>
+    <div className="space-y-3">
+      <div className="flex items-center justify-between px-1">
+        <div className="flex items-center space-x-2">
+          <h3 className="text-sm font-semibold text-[var(--text-primary)]">Waiting On</h3>
+          {overdueCount > 0 && (
+            <span className="rounded-full bg-[var(--status-urgent-subtle)] px-2 py-0.5 text-[10px] font-medium text-[var(--status-urgent)]">
+              {overdueCount} delayed
+            </span>
+          )}
         </div>
-
-        <Button
-          variant="outline"
-          size="sm"
+        <button
           onClick={fetchItems}
           disabled={isLoading}
-          className="text-xs h-7 px-2"
+          className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+          title="Refresh Waiting-On"
         >
-          <RefreshCw className={`h-3 w-3 ${isLoading ? "animate-spin" : ""}`} />
-        </Button>
+          <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? "animate-spin" : ""}`} />
+        </button>
       </div>
 
-      {/* Dependency Feed */}
-      <div className="space-y-2.5">
+      <div className="glass-card rounded-2xl p-4 space-y-2.5">
         {isLoading && items.length === 0 ? (
           <div className="py-8 text-center text-xs text-[var(--text-muted)] space-y-1">
             <RefreshCw className="h-4 w-4 animate-spin mx-auto text-[#3F5F8F]" />

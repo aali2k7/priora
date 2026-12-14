@@ -2,10 +2,8 @@
 
 import React, { Suspense, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Search, RefreshCw, User, Sun, Moon, Monitor, LogOut } from "lucide-react";
-import { ShortcutKey } from "@/components/ui/shortcut-key";
+import { Search, RefreshCw, User, LogOut } from "lucide-react";
 import { MOCK_EXECUTIVE_USER } from "@/lib/mock-data";
-import { useTheme } from "@/components/theme-provider";
 import { authClient, useSession } from "@/lib/auth-client";
 import { clearClientCache } from "@/lib/client-cache";
 
@@ -20,7 +18,6 @@ function HeaderBarContent({ onOpenCommandMenu }: HeaderBarProps) {
   const currentView = searchParams.get("view");
   const [isSyncing, setIsSyncing] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
-  const { theme, setTheme } = useTheme();
   const { data: session } = useSession();
 
   const activeUser = session?.user
@@ -31,7 +28,6 @@ function HeaderBarContent({ onOpenCommandMenu }: HeaderBarProps) {
       }
     : MOCK_EXECUTIVE_USER;
 
-  // Derive section title based on active page
   let pageTitle = "Overview";
   if (pathname === "/dashboard" || pathname === "/briefing") {
     pageTitle = "Overview";
@@ -44,8 +40,6 @@ function HeaderBarContent({ onOpenCommandMenu }: HeaderBarProps) {
     pageTitle = "Automation";
   } else if (pathname === "/insights") {
     pageTitle = "Insights";
-  } else if (pathname === "/admin") {
-    pageTitle = "Admin Console";
   } else if (pathname === "/settings") {
     pageTitle = "Settings";
   }
@@ -68,12 +62,6 @@ function HeaderBarContent({ onOpenCommandMenu }: HeaderBarProps) {
     }
   };
 
-  const cycleTheme = () => {
-    if (theme === "system") setTheme("light");
-    else if (theme === "light") setTheme("dark");
-    else setTheme("system");
-  };
-
   const handleSignOut = async () => {
     try {
       if (typeof window !== "undefined") {
@@ -89,67 +77,48 @@ function HeaderBarContent({ onOpenCommandMenu }: HeaderBarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 md:px-6 select-none">
-      {/* Left: Section Title */}
-      <div className="flex items-center space-x-4 shrink-0">
-        <h1 className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
-          {pageTitle}
-        </h1>
-      </div>
+    <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] backdrop-blur-xl px-5 md:px-7 select-none">
+      <h1 className="text-sm font-semibold tracking-tight text-[var(--text-primary)] shrink-0">
+        {pageTitle}
+      </h1>
 
-      {/* Center/Left: Integrated Search / Command Menu */}
-      <div className="flex-1 max-w-md mx-4">
+      {/* Minimal Pill Search */}
+      <div className="flex-1 max-w-sm mx-4">
         <button
           onClick={onOpenCommandMenu}
-          className="flex h-8 w-full items-center justify-between rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs text-[var(--text-muted)] hover:border-[var(--border-hover)] hover:text-[var(--text-secondary)] focus-ring cursor-pointer transition-colors"
+          className="flex h-8 w-full items-center justify-between rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 px-3.5 text-xs text-[var(--text-muted)] hover:border-[var(--border-hover)] hover:text-[var(--text-secondary)] focus-ring cursor-pointer transition-colors"
         >
           <span className="flex items-center space-x-2 truncate">
             <Search className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0" />
-            <span className="truncate">Search emails, senders, or actions...</span>
+            <span className="truncate">Search...</span>
           </span>
-          <div className="flex items-center space-x-0.5 shrink-0 ml-2">
-            <ShortcutKey>⌘K</ShortcutKey>
-          </div>
+          <span className="text-[10px] font-medium text-[var(--text-muted)] ml-2">⌘K</span>
         </button>
       </div>
 
-      {/* Right: Sync Status, Theme, and Minimal User Profile */}
+      {/* Minimal Right Controls */}
       <div className="flex items-center space-x-2 shrink-0">
-        {/* Sync Trigger */}
         <button
           onClick={handleManualSync}
           disabled={isSyncing}
-          className="flex items-center space-x-1.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] focus-ring cursor-pointer transition-colors"
-          title="Synchronize Gmail messages"
+          className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] focus-ring cursor-pointer transition-colors"
+          title="Sync Inbox"
+          aria-label="Sync Inbox"
         >
-          <RefreshCw className={`h-3 w-3 text-[var(--text-muted)] ${isSyncing ? "animate-spin text-[#3F5F8F]" : ""}`} />
-          <span className="hidden sm:inline">{isSyncing ? "Syncing..." : "Sync"}</span>
+          <RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? "animate-spin text-[var(--accent-primary)]" : ""}`} />
         </button>
 
-        {/* Theme Toggle */}
-        <button
-          onClick={cycleTheme}
-          className="flex h-7 w-7 items-center justify-center rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] focus-ring cursor-pointer transition-colors"
-          title={`Theme: ${theme.toUpperCase()}`}
-          aria-label="Toggle Light/Dark/System Theme"
-        >
-          {theme === "light" && <Sun className="h-3.5 w-3.5 text-[#A56B20]" />}
-          {theme === "dark" && <Moon className="h-3.5 w-3.5 text-[#7CA1D8]" />}
-          {theme === "system" && <Monitor className="h-3.5 w-3.5 text-[var(--text-muted)]" />}
-        </button>
-
-        {/* Minimal User Profile */}
-        <div className="relative pl-1 border-l border-[var(--border-subtle)]">
+        <div className="relative">
           <button
             onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-            className="flex items-center space-x-2 text-left focus-ring rounded p-1 hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+            className="flex items-center space-x-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-1 pl-1 pr-2.5 hover:bg-[var(--bg-surface-hover)] focus-ring transition-colors cursor-pointer"
           >
-            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--bg-surface-hover)] border border-[var(--border-subtle)] text-[var(--text-primary)] text-xs font-semibold overflow-hidden shrink-0">
+            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] text-xs font-semibold overflow-hidden shrink-0">
               {activeUser.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={activeUser.avatarUrl} alt={activeUser.name} className="h-full w-full object-cover" />
               ) : (
-                <User className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                <User className="h-3 w-3" />
               )}
             </div>
             <span className="hidden sm:inline text-xs font-medium text-[var(--text-primary)]">
@@ -157,18 +126,17 @@ function HeaderBarContent({ onOpenCommandMenu }: HeaderBarProps) {
             </span>
           </button>
 
-          {/* User Menu Dropdown */}
           {isUserMenuOpen && (
-            <div className="absolute right-0 mt-1.5 w-48 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 shadow-elevation z-50 space-y-0.5">
-              <div className="px-2.5 py-1.5 border-b border-[var(--border-subtle)]">
+            <div className="absolute right-0 mt-2 w-52 glass-panel rounded-2xl p-1.5 z-50">
+              <div className="px-3 py-2 border-b border-[var(--border-subtle)]">
                 <p className="text-xs font-semibold text-[var(--text-primary)] truncate">{activeUser.name}</p>
-                <p className="text-[11px] text-[var(--text-secondary)] truncate">{activeUser.email}</p>
+                <p className="text-[11px] text-[var(--text-muted)] truncate">{activeUser.email}</p>
               </div>
               <button
                 onClick={handleSignOut}
-                className="flex w-full items-center space-x-2 rounded px-2.5 py-1.5 text-xs text-[var(--status-urgent)] hover:bg-[var(--status-urgent-subtle)] transition-colors cursor-pointer"
+                className="mt-1 flex w-full items-center space-x-2 rounded-xl px-3 py-2 text-xs text-[var(--status-urgent)] hover:bg-[var(--status-urgent-subtle)] transition-colors cursor-pointer"
               >
-                <LogOut className="h-3 w-3" />
+                <LogOut className="h-3.5 w-3.5" />
                 <span>Sign Out</span>
               </button>
             </div>
@@ -181,7 +149,11 @@ function HeaderBarContent({ onOpenCommandMenu }: HeaderBarProps) {
 
 export function HeaderBar(props: HeaderBarProps) {
   return (
-    <Suspense fallback={<header className="h-14 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]" />}>
+    <Suspense
+      fallback={
+        <header className="h-14 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]" />
+      }
+    >
       <HeaderBarContent {...props} />
     </Suspense>
   );

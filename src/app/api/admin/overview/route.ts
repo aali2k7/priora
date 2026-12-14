@@ -6,19 +6,32 @@ import { AutomationService } from "@/lib/automation-service";
 
 export const dynamic = "force-dynamic";
 
-function isAdminEmail(email?: string | null): { allowed: boolean; restricted: boolean } {
+async function verifyOwnerAccess(sessionUser: { id: string; email?: string | null }) {
   const raw = (process.env.ADMIN_EMAIL || "").trim();
-  if (!raw) {
-    return { allowed: true, restricted: false };
+  if (raw) {
+    const allowList = raw
+      .split(",")
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean);
+    const allowed = Boolean(sessionUser.email && allowList.includes(sessionUser.email.toLowerCase()));
+    return { allowed, restrictedBy: "env" as const, ownerEmail: allowList[0] || sessionUser.email || "" };
   }
-  const allowList = raw
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
-  return {
-    allowed: Boolean(email && allowList.includes(email.toLowerCase())),
-    restricted: true,
-  };
+
+  // If ADMIN_EMAIL is not explicitly set, lock strictly to the first/oldest registered owner user in Neon DB
+  const firstUser = await prisma.user.findFirst({
+    orderBy: { createdAt: "asc" },
+    select: { id: true, email: true },
+  });
+
+  if (!firstUser) {
+    return { allowed: true, restrictedBy: "owner" as const, ownerEmail: sessionUser.email || "" };
+  }
+
+  const allowed =
+    firstUser.id === sessionUser.id ||
+    (Boolean(sessionUser.email) && firstUser.email.toLowerCase() === sessionUser.email!.toLowerCase());
+
+  return { allowed, restrictedBy: "owner" as const, ownerEmail: firstUser.email };
 }
 
 export async function GET() {
@@ -28,12 +41,15 @@ export async function GET() {
     });
 
     if (!session?.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: "Please sign in to access /admin." }, { status: 401 });
     }
 
-    const adminCheck = isAdminEmail(session.user.email);
-    if (!adminCheck.allowed) {
-      return NextResponse.json({ error: "Forbidden: Admin access required" }, { status: 403 });
+    const access = await verifyOwnerAccess(session.user);
+    if (!access.allowed) {
+      return NextResponse.json(
+        { error: "Owner access only. Your account is not authorized for /admin." },
+        { status: 403 }
+      );
     }
 
     const startedAt = Date.now();
@@ -48,6 +64,7 @@ export async function GET() {
       scheduledCount,
       ruleCount,
       logCount,
+      users,
       accounts,
       recentLogs,
     ] = await Promise.all([
@@ -58,8 +75,15 @@ export async function GET() {
       prisma.scheduledEmail.count(),
       prisma.automationRule.count(),
       prisma.automationLog.count(),
+      prisma.user.findMany({
+        take: 30,
+        orderBy: { createdAt: "asc" },
+        include: {
+          _count: { select: { gmailAccounts: true, automationRules: true } },
+        },
+      }),
       prisma.gmailAccount.findMany({
-        take: 20,
+        take: 30,
         orderBy: { updatedAt: "desc" },
         include: {
           syncState: true,
@@ -77,10 +101,13 @@ export async function GET() {
 
     return NextResponse.json({
       success: true,
-      adminRestricted: adminCheck.restricted,
+      restrictedBy: access.restrictedBy,
+      ownerEmail: access.ownerEmail,
       currentUserEmail: session.user.email,
+      currentUserId: session.user.id,
       isKillSwitchActive: AutomationService.isKillSwitchActive(session.user.id),
       systemHealth: {
+        provider: "Neon PostgreSQL",
         dbConnected: true,
         dbLatencyMs,
         env: {
@@ -94,7 +121,6 @@ export async function GET() {
           groqAi: Boolean(process.env.GROQ_API_KEY),
           geminiAi: Boolean(process.env.GEMINI_API_KEY),
           gmailPubSub: Boolean(process.env.GMAIL_PUBSUB_TOPIC_NAME),
-          adminLock: adminCheck.restricted,
         },
       },
       stats: {
@@ -106,13 +132,21 @@ export async function GET() {
         automationRules: ruleCount,
         automationLogs: logCount,
       },
+      users: users.map((u) => ({
+        id: u.id,
+        name: u.name || "Unnamed User",
+        email: u.email,
+        createdAt: u.createdAt,
+        gmailCount: u._count.gmailAccounts,
+        ruleCount: u._count.automationRules,
+        isOwner: u.email.toLowerCase() === access.ownerEmail.toLowerCase(),
+      })),
       accounts: accounts.map((a) => ({
         id: a.id,
         email: a.email,
         lastSyncedAt: a.lastSyncedAt,
         hasWatch: Boolean(a.historyId),
         syncStatus: a.syncState?.status || "idle",
-        syncUpdatedAt: a.syncState?.updatedAt || null,
         threadCount: a._count.threads,
         emailCount: a._count.emails,
       })),
@@ -145,20 +179,78 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const adminCheck = isAdminEmail(session.user.email);
-    if (!adminCheck.allowed) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    const access = await verifyOwnerAccess(session.user);
+    if (!access.allowed) {
+      return NextResponse.json({ error: "Forbidden: Owner access only" }, { status: 403 });
     }
 
     const body = await req.json().catch(() => ({}));
-    if (body?.action === "heal-syncs") {
+    const action = body?.action;
+
+    if (action === "heal-syncs") {
       const updated = await prisma.syncState.updateMany({
         where: { status: "syncing" },
         data: { status: "completed" },
       });
       return NextResponse.json({
         success: true,
-        message: `Reset ${updated.count} stuck sync state(s) to completed.`,
+        message: `Reset ${updated.count} stuck sync state(s) in Neon DB.`,
+      });
+    }
+
+    if (action === "add-account") {
+      const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+      const name = typeof body?.name === "string" ? body.name.trim() : "";
+
+      if (!email || !email.includes("@")) {
+        return NextResponse.json({ success: false, error: "Enter a valid email address." }, { status: 400 });
+      }
+
+      const existing = await prisma.user.findUnique({ where: { email } });
+      if (existing) {
+        return NextResponse.json({ success: false, error: "An account with this email already exists." }, { status: 409 });
+      }
+
+      const created = await prisma.user.create({
+        data: {
+          email,
+          name: name || email.split("@")[0],
+          emailVerified: false,
+        },
+      });
+
+      return NextResponse.json({
+        success: true,
+        message: `Added account ${created.email} to Neon PostgreSQL.`,
+      });
+    }
+
+    if (action === "remove-user") {
+      const userId = typeof body?.userId === "string" ? body.userId : "";
+      if (!userId || userId === session.user.id) {
+        return NextResponse.json(
+          { success: false, error: "Cannot delete the currently signed-in owner account." },
+          { status: 400 }
+        );
+      }
+
+      await prisma.user.delete({ where: { id: userId } });
+      return NextResponse.json({
+        success: true,
+        message: "Account removed from Neon PostgreSQL.",
+      });
+    }
+
+    if (action === "remove-gmail") {
+      const gmailAccountId = typeof body?.gmailAccountId === "string" ? body.gmailAccountId : "";
+      if (!gmailAccountId) {
+        return NextResponse.json({ success: false, error: "Missing gmailAccountId" }, { status: 400 });
+      }
+
+      await prisma.gmailAccount.delete({ where: { id: gmailAccountId } });
+      return NextResponse.json({
+        success: true,
+        message: "Disconnected Gmail mailbox and cleared its cached threads.",
       });
     }
 
