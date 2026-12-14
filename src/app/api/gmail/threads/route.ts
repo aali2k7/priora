@@ -90,6 +90,7 @@ export async function GET() {
             toEmail: true,
             subject: true,
             snippet: true,
+            bodyText: true,
             internalDate: true,
             isUnread: true,
           },
@@ -115,7 +116,7 @@ export async function GET() {
         ],
         subject: e.subject || t.subject || "(No Subject)",
         bodySnippet: e.snippet || "",
-        bodyText: e.snippet || "",
+        bodyText: e.bodyText || e.snippet || "",
         timestamp: e.internalDate
           ? new Date(e.internalDate).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
           : "Recently",

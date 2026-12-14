@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   Calendar,
   AlertTriangle,
@@ -87,13 +88,13 @@ export function BriefingBanner({ briefing }: BriefingBannerProps) {
             )}
           </Button>
 
-          <a
+          <Link
             href="/inbox?view=focused"
             className="inline-flex items-center space-x-1 rounded-md bg-[#3F5F8F] px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-[#3F5F8F]/90 transition-colors"
           >
             <span>Triage Focused</span>
             <ArrowRight className="h-3.5 w-3.5" />
-          </a>
+          </Link>
         </div>
       </div>
 

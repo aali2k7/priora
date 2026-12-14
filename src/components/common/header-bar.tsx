@@ -38,7 +38,14 @@ function HeaderBarContent({ onOpenCommandMenu }: HeaderBarProps) {
   } else if (pathname === "/inbox") {
     if (currentView === "focused") pageTitle = "Focused";
     else if (currentView === "archived") pageTitle = "Archived";
+    else if (currentView === "scheduled") pageTitle = "Scheduled";
     else pageTitle = "Inbox";
+  } else if (pathname === "/automation") {
+    pageTitle = "Automation";
+  } else if (pathname === "/insights") {
+    pageTitle = "Insights";
+  } else if (pathname === "/admin") {
+    pageTitle = "Admin Console";
   } else if (pathname === "/settings") {
     pageTitle = "Settings";
   }

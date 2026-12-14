@@ -18,6 +18,7 @@ import {
   PenSquare,
   Clock,
   TrendingUp,
+  ShieldCheck,
 } from "lucide-react";
 
 interface SidebarNavContentProps {
@@ -41,7 +42,7 @@ function SidebarNavContent({ urgentCount = 0, onOpenCompose }: SidebarNavContent
           label: "Overview",
           href: "/dashboard",
           icon: LayoutDashboard,
-          isActive: pathname === "/dashboard",
+          isActive: pathname === "/dashboard" || pathname === "/briefing",
         },
         {
           label: "Priority",
@@ -49,12 +50,6 @@ function SidebarNavContent({ urgentCount = 0, onOpenCompose }: SidebarNavContent
           icon: Zap,
           isActive: pathname === "/inbox" && currentView === "focused",
           badge: urgentCount > 0 ? urgentCount : undefined,
-        },
-        {
-          label: "Briefing",
-          href: "/dashboard",
-          icon: Sparkles,
-          isActive: pathname === "/briefing",
         },
         {
           label: "Insights",
@@ -101,6 +96,12 @@ function SidebarNavContent({ urgentCount = 0, onOpenCompose }: SidebarNavContent
           href: "/automation",
           icon: Zap,
           isActive: pathname === "/automation",
+        },
+        {
+          label: "Admin",
+          href: "/admin",
+          icon: ShieldCheck,
+          isActive: pathname === "/admin",
         },
         {
           label: "Settings",
