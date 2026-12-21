@@ -16,6 +16,7 @@ export default function LoginPage() {
   const router = useRouter();
   const { data: session, isPending } = useSession();
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50 });
   const cardRef = useRef<HTMLDivElement | null>(null);
 
@@ -44,14 +45,19 @@ export default function LoginPage() {
 
   const handleGoogleAuth = async () => {
     setIsLoggingIn(true);
+    setAuthError(null);
     try {
-      await authClient.signIn.social({
+      const res = await authClient.signIn.social({
         provider: "google",
         callbackURL: "/dashboard",
       });
+      if (res && "error" in res && res.error) {
+        setAuthError(res.error.message || "Google sign-in failed. Check database & OAuth configuration.");
+      }
     } catch (err) {
+      const msg = err instanceof Error ? err.message : "Google sign-in failed";
       console.error("Google Auth error:", err);
-      router.push("/onboarding");
+      setAuthError(msg);
     } finally {
       setIsLoggingIn(false);
     }
@@ -110,6 +116,12 @@ export default function LoginPage() {
           </div>
 
           <div className="space-y-3">
+            {authError && (
+              <div className="rounded-2xl border border-[var(--status-urgent-border)] bg-[var(--status-urgent-subtle)] px-3.5 py-2.5 text-[11px] text-[var(--status-urgent)] text-center">
+                {authError}
+              </div>
+            )}
+
             <button
               onClick={handleGoogleAuth}
               disabled={isLoggingIn || isPending}
