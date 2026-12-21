@@ -45,14 +45,14 @@ export function FollowUpTriageBanner({
   }
 
   return (
-    <div className="mx-3 my-2 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 space-y-2 dark:bg-amber-500/10">
+    <div className="mx-3 my-2 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 space-y-2 ">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2">
-          <Clock className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+          <Clock className="h-3.5 w-3.5 text-amber-600 " />
           <span className="text-xs font-semibold text-[var(--text-primary)]">
             {candidates.length} Awaiting Response
           </span>
-          <span className="rounded-full bg-amber-500/20 px-1.5 py-0.2 text-[9px] font-bold text-amber-700 dark:text-amber-300">
+          <span className="rounded-full bg-amber-500/20 px-1.5 py-0.2 text-[9px] font-bold text-amber-700 ">
             Follow-Up
           </span>
         </div>
@@ -60,7 +60,7 @@ export function FollowUpTriageBanner({
         <button
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
-          className="text-[11px] font-medium text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
+          className="text-[11px] font-medium text-amber-600  hover:underline cursor-pointer"
         >
           {isExpanded ? "Hide" : "View"}
         </button>

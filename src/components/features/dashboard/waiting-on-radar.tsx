@@ -62,7 +62,7 @@ export function WaitingOnRadar() {
       <div className="glass-card rounded-2xl p-4 space-y-2.5">
         {isLoading && items.length === 0 ? (
           <div className="py-8 text-center text-xs text-[var(--text-muted)] space-y-1">
-            <RefreshCw className="h-4 w-4 animate-spin mx-auto text-[#3F5F8F]" />
+            <RefreshCw className="h-4 w-4 animate-spin mx-auto text-[var(--accent-primary)]" />
             <p>Scanning thread dependencies...</p>
           </div>
         ) : items.length === 0 ? (
@@ -85,8 +85,8 @@ export function WaitingOnRadar() {
                     <span
                       className={`rounded px-1.5 py-0.2 text-[9px] font-bold uppercase tracking-wider ${
                         isOverdue
-                          ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20"
-                          : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"
+                          ? "bg-rose-500/10 text-rose-600  border border-rose-500/20"
+                          : "bg-amber-500/10 text-amber-600  border border-amber-500/20"
                       }`}
                     >
                       {item.status}
@@ -111,7 +111,7 @@ export function WaitingOnRadar() {
                 <div className="flex items-center space-x-1.5 shrink-0">
                   <a
                     href={`/inbox?view=focused`}
-                    className="inline-flex items-center space-x-1 rounded px-2.5 py-1 text-xs font-medium text-[#3F5F8F] hover:bg-[#3F5F8F]/10 dark:text-[#7CA1D8] transition-colors"
+                    className="inline-flex items-center space-x-1 rounded px-2.5 py-1 text-xs font-medium text-[var(--accent-primary)] hover:bg-[var(--accent-primary)]/10  transition-colors"
                   >
                     <span>Nudge</span>
                     <Send className="h-3 w-3" />

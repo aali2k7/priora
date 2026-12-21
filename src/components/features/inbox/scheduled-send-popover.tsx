@@ -165,7 +165,7 @@ export function SplitSendButton({
         type="button"
         onClick={onSendNow}
         disabled={disabled || isSending}
-        className="inline-flex h-8 items-center space-x-1.5 rounded-l-md bg-[#3F5F8F] px-3 text-xs font-semibold text-white transition-all hover:bg-[#324D75] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#7CA1D8] dark:text-[#0C1420] dark:hover:bg-[#96B7E6]"
+        className="inline-flex h-8 items-center space-x-1.5 rounded-l-md bg-[var(--accent-primary)] px-3 text-xs font-semibold text-white transition-all hover:bg-[var(--accent-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50   "
       >
         <Send className="h-3 w-3" />
         <span>{sendLabel}</span>
@@ -177,7 +177,7 @@ export function SplitSendButton({
         onClick={() => !disabled && !isSending && setIsOpen(!isOpen)}
         disabled={disabled || isSending}
         aria-label="More send options"
-        className="inline-flex h-8 items-center justify-center rounded-r-md border-l border-white/20 bg-[#3F5F8F] px-1.5 text-white transition-all hover:bg-[#324D75] disabled:cursor-not-allowed disabled:opacity-50 dark:border-black/20 dark:bg-[#7CA1D8] dark:text-[#0C1420] dark:hover:bg-[#96B7E6]"
+        className="inline-flex h-8 items-center justify-center rounded-r-md border-l border-white/20 bg-[var(--accent-primary)] px-1.5 text-white transition-all hover:bg-[var(--accent-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50    "
       >
         <ChevronDown className="h-3.5 w-3.5" />
       </button>
@@ -222,7 +222,7 @@ export function SplitSendButton({
               setIsOpen(false);
               setIsCustomModalOpen(true);
             }}
-            className="w-full flex items-center space-x-2 rounded px-2.5 py-1.5 text-left text-xs text-[#3F5F8F] dark:text-[#7CA1D8] font-semibold hover:bg-[var(--bg-surface-hover)] cursor-pointer"
+            className="w-full flex items-center space-x-2 rounded px-2.5 py-1.5 text-left text-xs text-[var(--accent-primary)] font-semibold hover:bg-[var(--bg-surface-hover)] cursor-pointer"
           >
             <Calendar className="h-3.5 w-3.5" />
             <span>Select custom date & time...</span>
@@ -235,7 +235,7 @@ export function SplitSendButton({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs animate-in fade-in">
           <div className="w-full max-w-sm rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2 text-[#3F5F8F] dark:text-[#7CA1D8]">
+              <div className="flex items-center space-x-2 text-[var(--accent-primary)]">
                 <Calendar className="h-4 w-4" />
                 <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                   Custom Schedule Send
@@ -274,7 +274,7 @@ export function SplitSendButton({
                   min={new Date().toISOString().split("T")[0]}
                   value={customDate}
                   onChange={(e) => setCustomDate(e.target.value)}
-                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[#3F5F8F] focus:outline-hidden"
+                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-hidden"
                 />
               </div>
 
@@ -286,7 +286,7 @@ export function SplitSendButton({
                   type="time"
                   value={customTime}
                   onChange={(e) => setCustomTime(e.target.value)}
-                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[#3F5F8F] focus:outline-hidden"
+                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-hidden"
                 />
               </div>
             </div>

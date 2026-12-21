@@ -76,7 +76,7 @@ export function ThreadFeedList({
             className={cn(
               "flex-1 py-1 px-2 text-center text-xs rounded transition-colors cursor-pointer font-medium",
               viewMode === "focused"
-                ? "bg-[var(--bg-surface)] text-[#3F5F8F] dark:text-[#7CA1D8] shadow-xs font-semibold"
+                ? "bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs font-semibold"
                 : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             )}
           >
@@ -115,7 +115,7 @@ export function ThreadFeedList({
                 className={cn(
                   "px-2 py-0.5 rounded text-[11px] font-medium shrink-0 transition-colors cursor-pointer",
                   focusedFilter === filter.id
-                    ? "bg-[var(--bg-surface-selected)] text-[#3F5F8F] dark:text-[#7CA1D8] font-semibold"
+                    ? "bg-[var(--bg-surface-selected)] text-[var(--accent-primary)] font-semibold"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 )}
               >
@@ -139,7 +139,7 @@ export function ThreadFeedList({
                 className={cn(
                   "px-2 py-0.5 rounded text-[11px] font-medium shrink-0 transition-colors cursor-pointer",
                   inboxFilter === filter.id
-                    ? "bg-[var(--bg-surface-selected)] text-[#3F5F8F] dark:text-[#7CA1D8] font-semibold"
+                    ? "bg-[var(--bg-surface-selected)] text-[var(--accent-primary)] font-semibold"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 )}
               >
@@ -194,7 +194,7 @@ export function ThreadFeedList({
               >
                 {/* Thin Left Selection Accent Indicator */}
                 {isSelected && (
-                  <span className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#3F5F8F] dark:bg-[#7CA1D8]" />
+                  <span className="absolute left-0 top-0 bottom-0 w-[3px] bg-[var(--accent-primary)] " />
                 )}
 
                 {/* Top Row: Sender + Indicators + Timestamp */}
@@ -202,7 +202,7 @@ export function ThreadFeedList({
                   <div className="flex items-center space-x-1.5 min-w-0">
                     {/* Unread dot */}
                     {thread.isUnread && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#3F5F8F] dark:bg-[#7CA1D8] shrink-0" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]  shrink-0" />
                     )}
 
                     <span

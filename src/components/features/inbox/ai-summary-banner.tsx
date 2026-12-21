@@ -23,7 +23,7 @@ export function AISummaryBanner({ summary, onReanalyze, isReanalyzing }: AISumma
       {/* 1. Header: AI Brief Label + Re-analyze Action */}
       <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
         <div className="flex items-center space-x-2">
-          <span className="text-xs font-semibold text-[#3F5F8F] dark:text-[#7CA1D8] uppercase tracking-wider">
+          <span className="text-xs font-semibold text-[var(--accent-primary)] uppercase tracking-wider">
             AI Brief
           </span>
           {isAnalyzed ? (
@@ -47,7 +47,7 @@ export function AISummaryBanner({ summary, onReanalyze, isReanalyzing }: AISumma
               className="text-[11px] h-6 px-2 text-[var(--text-secondary)]"
               title="Request fresh Gemini AI analysis"
             >
-              <RefreshCw className={`h-3 w-3 mr-1 ${isReanalyzing ? "animate-spin text-[#3F5F8F]" : "text-[var(--text-muted)]"}`} />
+              <RefreshCw className={`h-3 w-3 mr-1 ${isReanalyzing ? "animate-spin text-[var(--accent-primary)]" : "text-[var(--text-muted)]"}`} />
               <span>{isReanalyzing ? "Analyzing..." : isAnalyzed ? "Re-analyze" : "Analyze"}</span>
             </Button>
           )}
@@ -145,7 +145,7 @@ export function AISummaryBanner({ summary, onReanalyze, isReanalyzing }: AISumma
                 <div className="flex items-start space-x-2">
                   <input
                     type="checkbox"
-                    className="mt-0.5 h-3.5 w-3.5 rounded border-[var(--border-subtle)] text-[#3F5F8F] focus:ring-0 cursor-pointer"
+                    className="mt-0.5 h-3.5 w-3.5 rounded border-[var(--border-subtle)] text-[var(--accent-primary)] focus:ring-0 cursor-pointer"
                   />
                   <div className="space-y-0.5">
                     <span className="font-medium text-[var(--text-primary)]">
@@ -155,10 +155,10 @@ export function AISummaryBanner({ summary, onReanalyze, isReanalyzing }: AISumma
                       <span
                         className={`rounded px-1.5 py-0.2 font-semibold uppercase tracking-wider ${
                           comm.owner === "YOU"
-                            ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                            ? "bg-amber-500/10 text-amber-600 "
                             : comm.owner === "COUNTERPARTY"
-                            ? "bg-blue-500/10 text-blue-600 dark:text-blue-400"
-                            : "bg-purple-500/10 text-purple-600 dark:text-purple-400"
+                            ? "bg-blue-500/10 text-blue-600 "
+                            : "bg-purple-500/10 text-purple-600 "
                         }`}
                       >
                         {comm.ownerName ? `${comm.owner}: ${comm.ownerName}` : comm.owner}
@@ -168,8 +168,8 @@ export function AISummaryBanner({ summary, onReanalyze, isReanalyzing }: AISumma
                         <span
                           className={`rounded px-1.5 py-0.2 font-medium ${
                             comm.deadlineType === "HARD_DEADLINE"
-                              ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 font-bold"
-                              : "bg-zinc-500/10 text-zinc-600 dark:text-zinc-400"
+                              ? "bg-rose-500/10 text-rose-600  font-bold"
+                              : "bg-zinc-500/10 text-zinc-600 "
                           }`}
                         >
                           {comm.deadlineText}
@@ -177,7 +177,7 @@ export function AISummaryBanner({ summary, onReanalyze, isReanalyzing }: AISumma
                       )}
 
                       {comm.confidenceScore < 80 && (
-                        <span className="rounded bg-amber-500/10 px-1 py-0.2 text-[9px] text-amber-600 dark:text-amber-400">
+                        <span className="rounded bg-amber-500/10 px-1 py-0.2 text-[9px] text-amber-600 ">
                           Verify
                         </span>
                       )}
@@ -199,7 +199,7 @@ export function AISummaryBanner({ summary, onReanalyze, isReanalyzing }: AISumma
           <ul className="space-y-1 text-xs text-[var(--text-secondary)]">
             {insights.map((ins, i) => (
               <li key={i} className="flex items-start space-x-1.5 leading-relaxed">
-                <span className="text-[#3F5F8F] dark:text-[#7CA1D8] font-bold text-xs shrink-0">•</span>
+                <span className="text-[var(--accent-primary)] font-bold text-xs shrink-0">•</span>
                 <span>{ins}</span>
               </li>
             ))}

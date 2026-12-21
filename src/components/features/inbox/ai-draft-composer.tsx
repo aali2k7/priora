@@ -251,12 +251,12 @@ export function AIDraftComposer({
       {/* Draft Header & Tone Selection */}
       <div className="flex flex-col justify-between gap-2 border-b border-[var(--border-subtle)] pb-2 sm:flex-row sm:items-center">
         <div className="flex items-center space-x-2 min-h-[22px]">
-          <span className="text-xs font-semibold tracking-wider text-[#3F5F8F] uppercase dark:text-[#7CA1D8]">
+          <span className="text-xs font-semibold tracking-wider text-[var(--accent-primary)] uppercase ">
             Reply Draft
           </span>
           {isLoading ? (
             <span className="flex items-center space-x-1 text-[11px] text-[var(--text-muted)] italic">
-              <RefreshCw className="h-2.5 w-2.5 animate-spin text-[#3F5F8F] dark:text-[#7CA1D8]" />
+              <RefreshCw className="h-2.5 w-2.5 animate-spin text-[var(--accent-primary)]" />
               <span>Generating {activeTone} reply...</span>
             </span>
           ) : draft ? (
@@ -282,7 +282,7 @@ export function AIDraftComposer({
                 onClick={() => handleToneSelect(t.id as ToneModifier)}
                 className={`cursor-pointer rounded px-2 py-0.5 text-[11px] transition-colors duration-150 ${
                   isSelected
-                    ? "border border-[var(--border-subtle)] bg-[var(--bg-surface-selected)] font-semibold text-[#3F5F8F] dark:text-[#7CA1D8]"
+                    ? "border border-[var(--border-subtle)] bg-[var(--bg-surface-selected)] font-semibold text-[var(--accent-primary)]"
                     : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
                 }`}
               >
@@ -295,7 +295,7 @@ export function AIDraftComposer({
             type="button"
             onClick={handleProposeAvailability}
             title="Insert non-conflicting free meeting times from your Google Calendar"
-            className="flex items-center space-x-1 cursor-pointer rounded px-2 py-0.5 text-[11px] font-medium text-[#3F5F8F] dark:text-[#7CA1D8] border border-[#3F5F8F]/30 bg-[#3F5F8F]/5 hover:bg-[#3F5F8F]/10 transition-colors"
+            className="flex items-center space-x-1 cursor-pointer rounded px-2 py-0.5 text-[11px] font-medium text-[var(--accent-primary)] border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/5 hover:bg-[var(--accent-primary)]/10 transition-colors"
           >
             <Calendar className="h-3 w-3" />
             <span>Propose Times</span>
@@ -331,7 +331,7 @@ export function AIDraftComposer({
               type="checkbox"
               checked={archiveAfterSend}
               onChange={(e) => setArchiveAfterSend(e.target.checked)}
-              className="h-3.5 w-3.5 cursor-pointer rounded border-[var(--border-subtle)] text-[#3F5F8F] focus:ring-0"
+              className="h-3.5 w-3.5 cursor-pointer rounded border-[var(--border-subtle)] text-[var(--accent-primary)] focus:ring-0"
             />
             <span>Archive on send</span>
           </label>

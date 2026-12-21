@@ -142,6 +142,9 @@ html.gray[data-accent-theme="hello-kitty"] { --bg-canvas: #EAD9E2; }
 html.gray[data-accent-theme="cars"] { --bg-canvas: #D7D9DF; }
 
 @theme {
+  --font-sans: var(--font-sans), -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
   --color-background: var(--bg-canvas);
   --color-surface: var(--bg-surface);
   --color-surface-hover: var(--bg-surface-hover);
@@ -206,7 +209,7 @@ html.gray[data-accent-theme="cars"] { --bg-canvas: #D7D9DF; }
       radial-gradient(at 52% 88%, var(--mesh-3) 0px, transparent 50%);
     background-attachment: fixed;
     color: var(--text-primary);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
     min-height: 100vh;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;

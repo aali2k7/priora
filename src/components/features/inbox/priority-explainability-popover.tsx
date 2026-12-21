@@ -97,7 +97,7 @@ export function PriorityExplainabilityPopover({
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         title="Click to view AI Priority Explainability Breakdown"
-        className="flex items-center space-x-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 text-[10px] font-mono text-[var(--text-secondary)] hover:border-[#3F5F8F] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+        className="flex items-center space-x-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 text-[10px] font-mono text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
       >
         <Zap className="h-2.5 w-2.5 text-amber-500" />
         <span>Score: {urgencyScore}/100</span>
@@ -115,10 +115,10 @@ export function PriorityExplainabilityPopover({
           <div className="absolute right-0 top-full z-50 mt-1.5 w-72 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-xl space-y-3 backdrop-blur-md">
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
               <div className="flex items-center space-x-1.5 text-xs font-semibold text-[var(--text-primary)]">
-                <Sliders className="h-3.5 w-3.5 text-[#3F5F8F] dark:text-[#7CA1D8]" />
+                <Sliders className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
                 <span>Explainable AI Priority</span>
               </div>
-              <span className="rounded bg-amber-500/10 px-1.5 py-0.2 text-[9px] font-bold text-amber-600 dark:text-amber-400 uppercase">
+              <span className="rounded bg-amber-500/10 px-1.5 py-0.2 text-[9px] font-bold text-amber-600  uppercase">
                 {priorityLevel}
               </span>
             </div>
@@ -165,7 +165,7 @@ export function PriorityExplainabilityPopover({
                   >
                     <div className="flex items-center justify-between font-medium text-[var(--text-primary)]">
                       <span>{f.label}</span>
-                      <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold">
+                      <span className="text-[10px] font-mono text-emerald-600  font-bold">
                         {f.impact}
                       </span>
                     </div>
@@ -183,7 +183,7 @@ export function PriorityExplainabilityPopover({
                 Tune AI Weighting
               </span>
               {overrideFeedback ? (
-                <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                <p className="text-[10px] text-emerald-600  font-semibold">
                   {overrideFeedback}
                 </p>
               ) : (

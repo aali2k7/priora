@@ -318,7 +318,7 @@ export function ComposeModal({
             <button
               type="button"
               onClick={() => setShowAiPrompt(!showAiPrompt)}
-              className="flex cursor-pointer items-center space-x-1.5 text-xs font-medium text-[#3F5F8F] hover:underline dark:text-[#7CA1D8]"
+              className="flex cursor-pointer items-center space-x-1.5 text-xs font-medium text-[var(--accent-primary)] hover:underline "
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>Draft with AI Assistant</span>

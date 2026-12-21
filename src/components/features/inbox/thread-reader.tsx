@@ -343,7 +343,7 @@ export function ThreadReader({ thread, onThreadUpdated, autoOpenReply }: ThreadR
                               key={idx}
                               className="flex items-center space-x-2 rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2 text-xs text-[var(--text-primary)]"
                             >
-                              <FileText className="h-3.5 w-3.5 text-[#3F5F8F] dark:text-[#7CA1D8]" />
+                              <FileText className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
                               <div>
                                 <p className="font-medium text-[11px]">{att.name}</p>
                                 <p className="text-[10px] text-[var(--text-muted)]">{att.size}</p>

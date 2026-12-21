@@ -276,7 +276,7 @@ export function ScheduledOutboxView() {
               onClick={() => setActiveFilter(tab.id)}
               className={`flex items-center space-x-1.5 rounded-md px-3 py-1 text-xs transition-colors cursor-pointer ${
                 isSelected
-                  ? "bg-[var(--bg-surface-selected)] font-semibold text-[#3F5F8F] dark:text-[#7CA1D8]"
+                  ? "bg-[var(--bg-surface-selected)] font-semibold text-[var(--accent-primary)]"
                   : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -291,7 +291,7 @@ export function ScheduledOutboxView() {
       <div className="flex-1 overflow-y-auto p-6 space-y-3">
         {isLoading && items.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center text-xs text-[var(--text-muted)] space-y-2">
-            <RefreshCw className="h-6 w-6 animate-spin text-[#3F5F8F] dark:text-[#7CA1D8]" />
+            <RefreshCw className="h-6 w-6 animate-spin text-[var(--accent-primary)]" />
             <p>Loading scheduled emails...</p>
           </div>
         ) : filteredItems.length === 0 ? (
@@ -317,14 +317,14 @@ export function ScheduledOutboxView() {
                     <span
                       className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                         item.status === "SCHEDULED"
-                          ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"
+                          ? "bg-amber-500/10 text-amber-600  border border-amber-500/20"
                           : item.status === "SENDING"
-                          ? "bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"
+                          ? "bg-blue-500/10 text-blue-600  border border-blue-500/20"
                           : item.status === "SENT"
-                          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+                          ? "bg-emerald-500/10 text-emerald-600  border border-emerald-500/20"
                           : item.status === "FAILED"
-                          ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20"
-                          : "bg-zinc-500/10 text-zinc-600 dark:text-zinc-400 border border-zinc-500/20"
+                          ? "bg-rose-500/10 text-rose-600  border border-rose-500/20"
+                          : "bg-zinc-500/10 text-zinc-600  border border-zinc-500/20"
                       }`}
                     >
                       {item.status}
@@ -424,7 +424,7 @@ export function ScheduledOutboxView() {
                   min={new Date().toISOString().split("T")[0]}
                   value={rescheduleDate}
                   onChange={(e) => setRescheduleDate(e.target.value)}
-                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[#3F5F8F] focus:outline-hidden"
+                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-hidden"
                 />
               </div>
 
@@ -436,7 +436,7 @@ export function ScheduledOutboxView() {
                   type="time"
                   value={rescheduleTime}
                   onChange={(e) => setRescheduleTime(e.target.value)}
-                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[#3F5F8F] focus:outline-hidden"
+                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-hidden"
                 />
               </div>
             </div>

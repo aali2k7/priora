@@ -38,8 +38,8 @@ export default function OnboardingPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4 bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      <Card className="w-full max-w-sm p-6 text-center space-y-4 border-[var(--border-subtle)] shadow-xs">
-        <div className="mx-auto flex h-8 w-8 items-center justify-center rounded bg-[#3F5F8F] text-white font-serif font-bold text-sm">
+      <Card className="w-full max-w-sm p-6 text-center space-y-4">
+        <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-primary)] text-white font-semibold text-sm">
           P
         </div>
 
@@ -59,7 +59,7 @@ export default function OnboardingPage() {
                 {isDone ? (
                   <CheckCircle2 className="h-3.5 w-3.5 text-[#477A5B] shrink-0" />
                 ) : isCurrent ? (
-                  <div className="h-3.5 w-3.5 rounded-full border-2 border-[#3F5F8F] dark:border-[#7CA1D8] border-t-transparent animate-spin shrink-0" />
+                  <div className="h-3.5 w-3.5 rounded-full border-2 border-[var(--accent-primary)] border-t-transparent animate-spin shrink-0" />
                 ) : (
                   <div className="h-3.5 w-3.5 rounded-full border border-[var(--border-subtle)] shrink-0" />
                 )}
@@ -68,7 +68,7 @@ export default function OnboardingPage() {
                     isDone
                       ? "text-[var(--text-primary)] font-medium"
                       : isCurrent
-                      ? "text-[#3F5F8F] dark:text-[#7CA1D8] font-semibold"
+                      ? "text-[var(--accent-primary)] font-semibold"
                       : "text-[var(--text-muted)]"
                   }
                 >

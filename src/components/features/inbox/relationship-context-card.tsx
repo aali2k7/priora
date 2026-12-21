@@ -56,10 +56,10 @@ export function RelationshipContextCard({
     <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 space-y-2.5">
       <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
         <div className="flex items-center space-x-2">
-          <div className="flex h-5 w-5 items-center justify-center rounded bg-[#3F5F8F]/10 text-[#3F5F8F] dark:bg-[#7CA1D8]/10 dark:text-[#7CA1D8]">
+          <div className="flex h-5 w-5 items-center justify-center rounded bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]  ">
             <History className="h-3 w-3" />
           </div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#3F5F8F] dark:text-[#7CA1D8]">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--accent-primary)]">
             Multi-Thread Context & Relationship
           </span>
         </div>

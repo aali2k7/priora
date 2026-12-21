@@ -77,20 +77,20 @@ export function EventSuggestionBanner({
 
   return (
     <>
-      <div className="rounded-lg border border-[#3F5F8F]/30 bg-[#3F5F8F]/5 p-3.5 transition-all dark:bg-[#7CA1D8]/5">
+      <div className="rounded-lg border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/5 p-3.5 transition-all ">
         <div className="flex items-start justify-between">
           <div className="flex items-start space-x-3">
-            <div className="mt-0.5 flex h-7 w-7 items-center justify-center rounded-md bg-[#3F5F8F]/10 text-[#3F5F8F] dark:bg-[#7CA1D8]/10 dark:text-[#7CA1D8]">
+            <div className="mt-0.5 flex h-7 w-7 items-center justify-center rounded-md bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]  ">
               <Calendar className="h-4 w-4" />
             </div>
 
             <div className="space-y-1">
               <div className="flex items-center space-x-2">
-                <span className="text-[10px] font-bold tracking-wider text-[#3F5F8F] uppercase dark:text-[#7CA1D8]">
+                <span className="text-[10px] font-bold tracking-wider text-[var(--accent-primary)] uppercase ">
                   Event Detected in Thread
                 </span>
                 {createdLink && (
-                  <span className="flex items-center space-x-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                  <span className="flex items-center space-x-1 text-[10px] font-semibold text-emerald-600 ">
                     <Check className="h-3 w-3" />
                     <span>Added to Calendar</span>
                   </span>
@@ -130,7 +130,7 @@ export function EventSuggestionBanner({
                 href={createdLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center space-x-1 rounded px-2.5 py-1 text-xs font-semibold text-[#3F5F8F] hover:underline dark:text-[#7CA1D8]"
+                className="inline-flex items-center space-x-1 rounded px-2.5 py-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline "
               >
                 <span>Open in Calendar</span>
                 <ExternalLink className="h-3 w-3" />
@@ -165,7 +165,7 @@ export function EventSuggestionBanner({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
           <div className="w-full max-w-md rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2 text-[#3F5F8F] dark:text-[#7CA1D8]">
+              <div className="flex items-center space-x-2 text-[var(--accent-primary)]">
                 <Calendar className="h-4 w-4" />
                 <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                   Confirm Calendar Event
@@ -196,7 +196,7 @@ export function EventSuggestionBanner({
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[#3F5F8F] focus:outline-hidden"
+                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-hidden"
                 />
               </div>
 
@@ -209,7 +209,7 @@ export function EventSuggestionBanner({
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder="e.g. Google Meet or Conference Room A"
-                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[#3F5F8F] focus:outline-hidden"
+                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-hidden"
                 />
               </div>
 

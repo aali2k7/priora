@@ -110,7 +110,7 @@ export function CommandMenu({ isOpen, onClose, onOpenCompose }: CommandMenuProps
                   className="flex w-full items-center justify-between rounded p-2 text-left hover:bg-[var(--bg-surface-hover)] transition-colors focus-ring group cursor-pointer"
                 >
                   <div className="flex items-center space-x-2.5">
-                    <div className="flex h-7 w-7 items-center justify-center rounded bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-secondary)] group-hover:text-[#3F5F8F] dark:group-hover:text-[#7CA1D8] transition-colors">
+                    <div className="flex h-7 w-7 items-center justify-center rounded bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-secondary)] group-hover:text-[var(--accent-primary)] dark:group-hover:text-[#7CA1D8] transition-colors">
                       <Icon className="h-3.5 w-3.5" />
                     </div>
                     <div>

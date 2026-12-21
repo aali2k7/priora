@@ -25,10 +25,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] text-[var(--text-primary)]">
         <div className="flex flex-col items-center space-y-3 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600/10 dark:bg-indigo-600/20 border border-indigo-500/30 text-indigo-600 dark:text-indigo-400 animate-pulse">
-            <Sparkles className="h-6 w-6" />
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--accent-primary-subtle)] border border-[var(--accent-primary-border)] text-[var(--accent-primary)] animate-pulse">
+            <Sparkles className="h-5 w-5" />
           </div>
-          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Verifying Executive Session...</p>
+          <p className="text-xs font-medium text-[var(--text-secondary)]">Opening workspace...</p>
         </div>
       </div>
     );

@@ -12,25 +12,23 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={cn(
-          "inline-flex items-center justify-center font-medium rounded-md transition-colors duration-150 focus-ring disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none",
-          // Sizes
-          size === "sm" && "h-7 px-2.5 text-xs gap-1.5",
-          size === "md" && "h-8 px-3.5 text-xs gap-2",
-          size === "lg" && "h-9 px-4 text-sm gap-2.5",
-          size === "icon" && "h-8 w-8 p-0",
-          // Variants
+          "inline-flex items-center justify-center font-medium rounded-full transition-all duration-150 focus-ring disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none",
+          size === "sm" && "min-h-8 px-3 text-xs gap-1.5",
+          size === "md" && "min-h-9 px-4 text-xs gap-2",
+          size === "lg" && "min-h-10 px-5 text-sm gap-2",
+          size === "icon" && "h-9 w-9 p-0",
           variant === "primary" &&
-            "bg-[#3F5F8F] hover:bg-[#324C73] dark:bg-[#7CA1D8] dark:hover:bg-[#92B4E8] text-white dark:text-[#131416] border border-transparent shadow-xs font-semibold",
+            "bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white border border-transparent shadow-xs font-semibold",
           variant === "secondary" &&
             "bg-[var(--bg-surface-hover)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-active)] border border-[var(--border-subtle)]",
           variant === "outline" &&
-            "border border-[var(--border-subtle)] bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] hover:border-[var(--border-hover)]",
+            "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] hover:border-[var(--border-hover)]",
           variant === "ghost" &&
             "bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]",
           variant === "danger" &&
-            "bg-[var(--status-urgent-subtle)] text-[var(--status-urgent)] border border-[var(--status-urgent-border)] hover:bg-[var(--status-urgent-subtle)]/80",
+            "bg-[var(--status-urgent-subtle)] text-[var(--status-urgent)] border border-[var(--status-urgent-border)] hover:opacity-90",
           (variant === "ai" || variant === "ai-sparkle") &&
-            "bg-[var(--status-ai-subtle)] text-[var(--status-ai)] border border-[var(--status-ai-border)] hover:bg-[var(--status-ai-border)]/30 font-medium",
+            "bg-[var(--status-ai-subtle)] text-[var(--status-ai)] border border-[var(--status-ai-border)] hover:opacity-90 font-medium",
           className
         )}
         {...props}
