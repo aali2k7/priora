@@ -131,7 +131,6 @@ export function ThreePaneWorkspace({
     if (!isSyncing || threads.length > 0) return;
 
     let ignore = false;
-    let timerId: NodeJS.Timeout;
 
     const pollInitialSync = async () => {
       try {
@@ -150,7 +149,7 @@ export function ThreePaneWorkspace({
       }
     };
 
-    timerId = setTimeout(pollInitialSync, 5000);
+    const timerId = setTimeout(pollInitialSync, 5000);
 
     return () => {
       ignore = true;

@@ -14,7 +14,19 @@ function DonutPieChart({ slices, centerLabel, centerValue }: { slices: PieSlice[
   const total = slices.reduce((acc, s) => acc + s.value, 0) || 1;
   const radius = 56;
   const circumference = 2 * Math.PI * radius;
-  let accumulated = 0;
+
+  const segments = slices.reduce<Array<PieSlice & { dash: number; gap: number; offset: number; nextAcc: number }>>(
+    (acc, slice) => {
+      const prevAcc = acc.length > 0 ? acc[acc.length - 1].nextAcc : 0;
+      const pct = slice.value / total;
+      const dash = pct * circumference;
+      const gap = circumference - dash;
+      const offset = -prevAcc * circumference;
+      acc.push({ ...slice, dash, gap, offset, nextAcc: prevAcc + pct });
+      return acc;
+    },
+    []
+  );
 
   return (
     <div className="flex flex-col sm:flex-row items-center gap-6">
@@ -28,28 +40,21 @@ function DonutPieChart({ slices, centerLabel, centerValue }: { slices: PieSlice[
             stroke="rgba(15,23,42,0.06)"
             strokeWidth="16"
           />
-          {slices.map((slice) => {
-            const pct = slice.value / total;
-            const dash = pct * circumference;
-            const gap = circumference - dash;
-            const offset = -accumulated * circumference;
-            accumulated += pct;
-            return (
-              <circle
-                key={slice.label}
-                cx="70"
-                cy="70"
-                r={radius}
-                fill="none"
-                stroke={slice.color}
-                strokeWidth="16"
-                strokeDasharray={`${dash} ${gap}`}
-                strokeDashoffset={offset}
-                strokeLinecap="round"
-                className="transition-all duration-700"
-              />
-            );
-          })}
+          {segments.map((slice) => (
+            <circle
+              key={slice.label}
+              cx="70"
+              cy="70"
+              r={radius}
+              fill="none"
+              stroke={slice.color}
+              strokeWidth="16"
+              strokeDasharray={`${slice.dash} ${slice.gap}`}
+              strokeDashoffset={slice.offset}
+              strokeLinecap="round"
+              className="transition-all duration-700"
+            />
+          ))}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
           <span className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">

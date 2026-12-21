@@ -11,7 +11,7 @@ export async function proxy(request: NextRequest) {
   const ip = getClientIp(request);
   let bucket = "api-general";
   let limit = 120;
-  let windowSec = 60;
+  const windowSec = 60;
 
   if (pathname.startsWith("/api/ai/")) {
     bucket = "api-ai";
