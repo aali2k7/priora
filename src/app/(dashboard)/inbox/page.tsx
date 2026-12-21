@@ -1,9 +1,12 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { ThreePaneWorkspace } from "@/components/features/inbox/three-pane-workspace";
+import { NetworkAwareLoader } from "@/components/ui/network-aware-loader";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Inbox & Focused — Priora",
-  description: "Executive Email Intelligence & Triage Workspace",
+  title: "Inbox — Priora",
+  description: "Focused email triage and reply workspace",
 };
 
 interface InboxPageProps {
@@ -15,12 +18,14 @@ export default async function InboxPage({ searchParams }: InboxPageProps) {
 
   return (
     <div className="h-full w-full">
-      <ThreePaneWorkspace
-        initialThreads={[]}
-        initialThreadId={resolvedParams.threadId}
-        initialAction={resolvedParams.action}
-        initialView={resolvedParams.view as "inbox" | "focused" | "archived" | undefined}
-      />
+      <Suspense fallback={<NetworkAwareLoader title="Loading inbox..." />}>
+        <ThreePaneWorkspace
+          initialThreads={[]}
+          initialThreadId={resolvedParams.threadId}
+          initialAction={resolvedParams.action}
+          initialView={resolvedParams.view as "inbox" | "focused" | "archived" | undefined}
+        />
+      </Suspense>
     </div>
   );
 }

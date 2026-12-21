@@ -1,6 +1,7 @@
 "use client";
 
 import React, { Suspense, useState } from "react";
+import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, RefreshCw, User, LogOut } from "lucide-react";
 import { MOCK_EXECUTIVE_USER } from "@/lib/mock-data";
@@ -115,8 +116,14 @@ function HeaderBarContent({ onOpenCommandMenu }: HeaderBarProps) {
           >
             <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] text-xs font-semibold overflow-hidden shrink-0">
               {activeUser.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={activeUser.avatarUrl} alt={activeUser.name} className="h-full w-full object-cover" />
+                <Image
+                  src={activeUser.avatarUrl}
+                  alt={activeUser.name}
+                  width={24}
+                  height={24}
+                  unoptimized
+                  className="h-full w-full object-cover"
+                />
               ) : (
                 <User className="h-3 w-3" />
               )}

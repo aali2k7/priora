@@ -40,17 +40,20 @@ export function ThreadFeedList({
   onFocusedFilterChange,
 }: ThreadFeedListProps) {
   const [searchQuery, setSearchQuery] = React.useState("");
+  const deferredQuery = React.useDeferredValue(searchQuery);
 
-  const filteredThreads = threads.filter((t) => {
-    const query = searchQuery.toLowerCase();
-    return (
-      t.subject.toLowerCase().includes(query) ||
-      t.snippet.toLowerCase().includes(query) ||
-      t.participants.some(
-        (p) => p.name.toLowerCase().includes(query) || p.email.toLowerCase().includes(query)
-      )
+  const filteredThreads = React.useMemo(() => {
+    const query = deferredQuery.trim().toLowerCase();
+    if (!query) return threads;
+    return threads.filter(
+      (t) =>
+        t.subject.toLowerCase().includes(query) ||
+        t.snippet.toLowerCase().includes(query) ||
+        t.participants.some(
+          (p) => p.name.toLowerCase().includes(query) || p.email.toLowerCase().includes(query)
+        )
     );
-  });
+  }, [threads, deferredQuery]);
 
   return (
     <div className="flex flex-col h-full bg-[var(--bg-surface)] min-w-0 select-none">

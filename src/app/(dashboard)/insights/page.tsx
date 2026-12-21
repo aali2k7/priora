@@ -1,14 +1,18 @@
+import React, { Suspense } from "react";
 import { ProductivityInsightsView } from "@/components/features/dashboard/productivity-insights-view";
+import { NetworkAwareLoader } from "@/components/ui/network-aware-loader";
 
 export const metadata = {
-  title: "Executive Velocity & Insights — Priora",
-  description: "Privacy-preserving communication velocity and focus analytics.",
+  title: "Insights — Priora",
+  description: "Inbox distribution, focus continuity, and response pace analytics.",
 };
 
 export default function InsightsPage() {
   return (
     <div className="flex h-full w-full overflow-hidden">
-      <ProductivityInsightsView />
+      <Suspense fallback={<NetworkAwareLoader title="Loading insights..." />}>
+        <ProductivityInsightsView />
+      </Suspense>
     </div>
   );
 }

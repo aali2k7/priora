@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { MOCK_EXECUTIVE_USER } from "@/lib/mock-data";
 import { RefreshCw, LogOut, Sun, Palette, SlidersHorizontal, Layers } from "lucide-react";
@@ -197,8 +198,14 @@ export default function SettingsPage() {
         <div className="flex items-center space-x-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] text-sm font-semibold overflow-hidden">
             {activeUser.avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={activeUser.avatarUrl} alt={activeUser.name} className="h-full w-full object-cover" />
+              <Image
+                src={activeUser.avatarUrl}
+                alt={activeUser.name}
+                width={40}
+                height={40}
+                unoptimized
+                className="h-full w-full object-cover"
+              />
             ) : (
               activeUser.name.charAt(0)
             )}

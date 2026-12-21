@@ -1,18 +1,32 @@
 "use client";
 
 import React from "react";
+import dynamic from "next/dynamic";
 import { EmailThread } from "@/types/email";
 import { AISummary } from "@/types/ai";
-import { AISummaryBanner } from "./ai-summary-banner";
-import { AIDraftComposer } from "./ai-draft-composer";
-import { EventSuggestionBanner, DetectedEventInfo } from "./event-suggestion-banner";
-import { RelationshipContextCard } from "./relationship-context-card";
+import type { DetectedEventInfo } from "./event-suggestion-banner";
 import { Button } from "@/components/ui/button";
-import { ShortcutKey } from "@/components/ui/shortcut-key";
 import { Archive, Clock, ChevronDown, ChevronUp, User, CheckCircle, FileText, Reply, Sparkles } from "lucide-react";
 import { EmailService } from "@/lib/email-service";
 
 import { getCachedSummary, setCachedSummary } from "@/lib/client-cache";
+
+const AISummaryBanner = dynamic(
+  () => import("./ai-summary-banner").then((m) => m.AISummaryBanner),
+  { ssr: false }
+);
+const AIDraftComposer = dynamic(
+  () => import("./ai-draft-composer").then((m) => m.AIDraftComposer),
+  { ssr: false }
+);
+const EventSuggestionBanner = dynamic(
+  () => import("./event-suggestion-banner").then((m) => m.EventSuggestionBanner),
+  { ssr: false }
+);
+const RelationshipContextCard = dynamic(
+  () => import("./relationship-context-card").then((m) => m.RelationshipContextCard),
+  { ssr: false }
+);
 
 interface ThreadReaderProps {
   thread: EmailThread;
