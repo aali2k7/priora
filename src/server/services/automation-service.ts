@@ -70,6 +70,21 @@ export class AutomationService {
     return userEmergencyKillSwitches.has(userId);
   }
 
+  private static async withRetry<T>(fn: () => Promise<T>, retries = 2): Promise<T> {
+    let lastErr: unknown;
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      try {
+        return await fn();
+      } catch (err) {
+        lastErr = err;
+        if (attempt < retries) {
+          await new Promise((r) => setTimeout(r, 250 * (attempt + 1)));
+        }
+      }
+    }
+    throw lastErr;
+  }
+
   /**
    * Evaluates if an email thread matches a given condition.
    */
@@ -204,12 +219,26 @@ export class AutomationService {
         conditions.every((cond) => this.evaluateCondition(cond, threadContext));
 
       if (isMatch) {
+        // Idempotency guard: prevent duplicate execution of the same rule on the same thread
+        const alreadyExecuted = await prisma.automationLog.findFirst({
+          where: {
+            userId,
+            ruleId: rule.id,
+            threadId: thread.id,
+            status: "SUCCESS",
+          },
+          select: { id: true },
+        });
+        if (alreadyExecuted) {
+          continue;
+        }
+
         for (const action of actions) {
           // Action 1: GENERATE_AI_DRAFT
           if (action.type === "GENERATE_AI_DRAFT") {
             try {
               const tone = action.parameters?.tone || "concise";
-              const draft = await AIService.getDraftResponse(thread.id, tone);
+              const draft = await this.withRetry(() => AIService.getDraftResponse(thread.id, tone));
 
               await prisma.thread.update({
                 where: { id: thread.id },
@@ -366,9 +395,11 @@ export class AutomationService {
                 throw new Error("No linked Gmail account found for dispatch");
               }
 
-              const draft = await AIService.getDraftResponse(
-                thread.id,
-                action.parameters?.tone || "formal"
+              const draft = await this.withRetry(() =>
+                AIService.getDraftResponse(
+                  thread.id,
+                  action.parameters?.tone || "formal"
+                )
               );
 
               const scheduledDispatchAt = new Date(Date.now() + 60 * 1000); // 60s delay window

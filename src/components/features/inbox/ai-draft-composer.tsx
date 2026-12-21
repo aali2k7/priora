@@ -45,6 +45,61 @@ export function AIDraftComposer({
 
     async function fetchDraft() {
       try {
+        // 1. Stream draft token-by-token via SSE for instant perceived speed
+        const streamRes = await fetch("/api/ai/draft/stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ threadId, tone: activeTone }),
+        });
+
+        if (streamRes.ok && streamRes.body) {
+          const reader = streamRes.body.getReader();
+          const decoder = new TextDecoder();
+          let streamed = "";
+          let buffer = "";
+          if (isMounted) {
+            setIsLoading(false);
+            setDraftText("");
+          }
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done || !isMounted) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() || "";
+
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed.startsWith("data:")) continue;
+              try {
+                const payload = JSON.parse(trimmed.slice(5).trim());
+                if (typeof payload.token === "string") {
+                  streamed += payload.token;
+                  if (isMounted) setDraftText(streamed);
+                }
+              } catch {
+                // ignore partial frame
+              }
+            }
+          }
+
+          if (streamed.trim() && isMounted) {
+            const finalDraft: AIDraftResponse = {
+              threadId,
+              intentStrategy: `Streamed ${activeTone} reply`,
+              draftText: streamed.trim(),
+              suggestedTone: activeTone,
+              lastUpdated: "Just now",
+            };
+            setDraft(finalDraft);
+            setDraftText(finalDraft.draftText);
+            setDraftsByTone((prev) => ({ ...prev, [cacheKey]: finalDraft }));
+            return;
+          }
+        }
+
+        // 2. Fallback to standard JSON endpoint
         const res = await fetch(
           `/api/ai/draft?threadId=${encodeURIComponent(threadId)}&tone=${encodeURIComponent(activeTone)}`
         );
@@ -60,7 +115,7 @@ export function AIDraftComposer({
         }
       } catch (err) {
         console.warn(
-          "[AIDraftComposer] API fetch failed, using fallback:",
+          "[AIDraftComposer] Stream/fetch failed, using fallback:",
           err
         );
       }

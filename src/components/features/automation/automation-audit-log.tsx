@@ -12,6 +12,14 @@ import {
   ShieldAlert,
   Mail,
 } from "lucide-react";
+import {
+  getAutomationStateAction,
+  createAutomationRuleAction,
+  toggleAutomationRuleAction,
+  deleteAutomationRuleAction,
+  toggleKillSwitchAction,
+} from "@/server/actions/automation";
+import type { RuleCondition, RuleAction } from "@/server/services/automation-service";
 
 export interface AutomationRuleItem {
   id: string;
@@ -48,23 +56,12 @@ export function AutomationAuditLogView() {
   const loadData = async () => {
     setIsLoading(true);
     try {
-      const [rulesRes, logsRes, killRes] = await Promise.all([
-        fetch("/api/automation/rules"),
-        fetch("/api/automation/logs"),
-        fetch("/api/automation/kill-switch"),
-      ]);
-      if (rulesRes.ok) {
-        const r = await rulesRes.json();
-        setRules(r.data || []);
-      }
-      if (logsRes.ok) {
-        const l = await logsRes.json();
-        setLogs(l.data || []);
-      }
-      if (killRes.ok) {
-        const k = await killRes.json();
-        setIsKillSwitchActive(!!k.isKillSwitchActive);
-      }
+      const state = await getAutomationStateAction();
+      setRules(state.rules);
+      setLogs(state.logs);
+      setIsKillSwitchActive(state.isKillSwitchActive);
+    } catch (err) {
+      console.warn("[Automation] Failed to load state:", err);
     } finally {
       setIsLoading(false);
     }
@@ -77,22 +74,20 @@ export function AutomationAuditLogView() {
   const createPresetOrRule = async (payload: {
     name: string;
     description: string;
-    conditions: Array<{ field: string; operator: string; value: string }>;
-    actions: Array<{ type: string; parameters?: Record<string, unknown> }>;
+    conditions: RuleCondition[];
+    actions: RuleAction[];
   }) => {
     setIsSaving(true);
     setBanner(null);
     try {
-      const res = await fetch("/api/automation/rules", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      if (res.ok) {
+      const res = await createAutomationRuleAction(payload);
+      if (res.success) {
         setBanner(`Activated rule: ${payload.name}`);
         setRuleName("");
         setMatchText("");
         await loadData();
+      } else {
+        setBanner(res.error || "Could not create rule");
       }
     } finally {
       setIsSaving(false);
@@ -100,30 +95,19 @@ export function AutomationAuditLogView() {
   };
 
   const toggleRule = async (id: string, isActive: boolean) => {
-    await fetch("/api/automation/rules", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, isActive: !isActive }),
-    });
+    await toggleAutomationRuleAction(id, !isActive);
     await loadData();
   };
 
   const deleteRule = async (id: string) => {
-    await fetch(`/api/automation/rules?id=${encodeURIComponent(id)}`, {
-      method: "DELETE",
-    });
+    await deleteAutomationRuleAction(id);
     await loadData();
   };
 
   const toggleKillSwitch = async () => {
-    const res = await fetch("/api/automation/kill-switch", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ freeze: !isKillSwitchActive }),
-    });
-    const json = await res.json();
-    if (res.ok) {
-      setIsKillSwitchActive(!!json.isKillSwitchActive);
+    const json = await toggleKillSwitchAction(!isKillSwitchActive);
+    if (json.success) {
+      setIsKillSwitchActive(json.isKillSwitchActive);
       setBanner(json.message);
     }
   };

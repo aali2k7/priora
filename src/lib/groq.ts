@@ -203,67 +203,42 @@ export async function testGroqConnection(): Promise<{
 export async function analyzeEmailThreadWithGroq(
   input: ThreadAnalysisInput
 ): Promise<GeminiEmailAnalysis> {
-  // Use last 3 messages max and truncate to 500 chars to stay well under TPM limits (<300 tokens)
-  const recentMessages = input.messages.slice(-3);
+  // Sliding context window: last 12 messages, truncated cleanly to cap prompt tokens
+  const recentMessages = input.messages.slice(-12);
   const conversationText = recentMessages
     .map((m, idx) => {
-      const cleanBody = (m.bodyText || m.snippet || "(Empty Body)")
+      const cleanBody = (m.bodyText || m.snippet || "(Empty)")
         .replace(/\s+/g, " ")
-        .slice(0, 500);
-      return `--- Message #${idx + 1} ---\nFrom: ${m.sender}\nTo: ${m.recipient}\nDate: ${m.timestamp}\n\n${cleanBody}`;
+        .slice(0, 480);
+      return `[${idx + 1}] ${m.sender} -> ${m.recipient} (${m.timestamp}): ${cleanBody}`;
     })
-    .join("\n\n");
+    .join("\n");
 
-  const systemInstruction = `You are Priora's Executive Email Intelligence & Decision Engine.
-Analyze the provided email thread objectively and return ONLY valid, parseable JSON conforming strictly to the requested schema.
-
-JSON Schema format:
+  const systemInstruction = `Analyze this email thread and return ONLY valid JSON:
 {
-  "summary": "1-2 sentence overview of the email contents",
-  "executiveBrief": "2-sentence crisp executive briefing focusing on what happened and what action is required",
-  "priority": "urgent" | "high" | "normal" | "low",
-  "category": "action_required" | "deadline_today" | "vip" | "fyi" | "newsletter",
+  "summary": "1-2 sentence overview",
+  "executiveBrief": "1-2 sentence crisp takeaway + required action",
+  "priority": "urgent"|"high"|"normal"|"low",
+  "category": "action_required"|"deadline_today"|"vip"|"fyi"|"newsletter",
   "urgencyScore": 0-100,
   "importanceScore": 0-100,
-  "actionRequired": true | false,
-  "actionItems": ["item 1", "item 2"],
-  "commitments": [
-    {
-      "id": "c1",
-      "task": "Review and sign the vendor agreement",
-      "owner": "YOU" | "COUNTERPARTY" | "THIRD_PARTY",
-      "ownerName": "string or null",
-      "deadlineType": "HARD_DEADLINE" | "RELATIVE" | "TENTATIVE",
-      "deadlineText": "Due Friday 5pm or null",
-      "confidenceScore": 0-100
-    }
-  ],
-  "deadline": "string or null",
-  "keyDecisionRequired": "string or null",
-  "sentiment": "positive" | "neutral" | "urgent" | "frustrated" | "professional",
+  "actionRequired": boolean,
+  "actionItems": ["string"],
+  "commitments": [{"id":"c1","task":"string","owner":"YOU"|"COUNTERPARTY"|"THIRD_PARTY","ownerName":"string|null","deadlineType":"HARD_DEADLINE"|"RELATIVE"|"TENTATIVE","deadlineText":"string|null","confidenceScore":0-100}],
+  "deadline": "string|null",
+  "keyDecisionRequired": "string|null",
+  "sentiment": "positive"|"neutral"|"urgent"|"frustrated"|"professional",
   "reason": "short explanation",
-  "keyInformation": {
-    "studentName": "string or null",
-    "studentId": "string or null",
-    "program": "string or null",
-    "reason": "string or null",
-    "requestedDates": "string or null",
-    "parentsCCd": "string or null",
-    "attachments": ["string"],
-    "confidenceScore": 0-100
-  },
-  "aiInsights": ["bullet 1", "bullet 2"],
-  "suggestedAction": "specific recommended action",
-  "suggestedReply": "professional draft reply ready to send"
+  "keyInformation": {"studentName":"string|null","studentId":"string|null","program":"string|null","reason":"string|null","requestedDates":"string|null","parentsCCd":"string|null","attachments":["string"],"confidenceScore":0-100},
+  "aiInsights": ["string"],
+  "suggestedAction": "string",
+  "suggestedReply": "ready-to-send reply"
 }`;
 
   const userPrompt = `Subject: ${input.subject || "(No Subject)"}
-User Account: ${input.accountEmail || "Executive"}
-
-Thread History:
-${conversationText}
-
-Produce the structured JSON analysis.`;
+Account: ${input.accountEmail || "Owner"}
+Messages (${recentMessages.length}/${input.messages.length}):
+${conversationText}`;
 
   const rawJson = await callGroqChat(
     [
@@ -286,31 +261,27 @@ export async function generateDraftWithGroq(
   tone: ToneModifier = "concise",
   customInstructions?: string
 ): Promise<{ draftText: string; intentStrategy: string }> {
-  // Focus on the most recent 3 messages for high-speed, context-accurate drafting
-  const recentMessages = messages.slice(-3);
+  // Sliding context window: last 12 messages
+  const recentMessages = messages.slice(-12);
   const conversationText = recentMessages
     .map((m, idx) => {
-      const rawBody = m.bodyText || m.snippet || "";
-      const trimmedBody = rawBody.length > 750 ? rawBody.slice(0, 750) + "..." : rawBody;
-      return `--- Message #${idx + 1} ---\nFrom: ${m.sender}\nTo: ${m.recipient}\nDate: ${m.timestamp}\n\n${trimmedBody}`;
+      const rawBody = (m.bodyText || m.snippet || "").replace(/\s+/g, " ");
+      const trimmedBody = rawBody.length > 600 ? rawBody.slice(0, 600) + "..." : rawBody;
+      return `[${idx + 1}] ${m.sender} (${m.timestamp}): ${trimmedBody}`;
     })
-    .join("\n\n");
+    .join("\n");
 
   const prompt = `Subject: ${subject}
-Requested Tone: ${tone} (${toneDescription(tone)})
-${customInstructions ? `Additional User Instructions: ${customInstructions}` : ""}
+Tone: ${tone} (${toneDescription(tone)})
+${customInstructions ? `Instructions: ${customInstructions}` : ""}
 
-Thread History:
+Thread (${recentMessages.length}/${messages.length}):
 ${conversationText}
 
-Respond ONLY in JSON format:
-{
-  "draftText": "...",
-  "intentStrategy": "..."
-}`;
+Return JSON: {"draftText":"...","intentStrategy":"..."}`;
 
   const systemInstruction =
-    "You are Priora's Executive Email Ghostwriter. Draft clear, polite, and effective responses matching the specified tone. Return valid JSON only with 'draftText' and 'intentStrategy' keys.";
+    "Draft a clear, natural email reply matching the requested tone. Return JSON only with 'draftText' and 'intentStrategy'.";
 
   const rawJson = await callGroqChat(
     [
@@ -618,4 +589,97 @@ function normalizeAnalysis(
     suggestedAction,
     suggestedReply,
   };
+}
+
+/**
+ * Streams a reply draft token-by-token via Groq SSE using a 12-message sliding window.
+ */
+export async function streamDraftWithGroq(
+  subject: string,
+  messages: ThreadMessageInput[],
+  tone: ToneModifier = "concise",
+  customInstructions?: string
+): Promise<ReadableStream<Uint8Array>> {
+  const apiKey = getGroqApiKey();
+  const recentMessages = messages.slice(-12);
+  const conversationText = recentMessages
+    .map((m, idx) => {
+      const clean = (m.bodyText || m.snippet || "").replace(/\s+/g, " ").slice(0, 600);
+      return `[${idx + 1}] ${m.sender} (${m.timestamp}): ${clean}`;
+    })
+    .join("\n");
+
+  const model = activeWorkingModel || "openai/gpt-oss-20b";
+  const upstream = await fetch(GROQ_API_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model,
+      stream: true,
+      temperature: 0.3,
+      messages: [
+        {
+          role: "system",
+          content:
+            "Write a natural, ready-to-send email reply body only (no Subject line, no markdown fences).",
+        },
+        {
+          role: "user",
+          content: `Subject: ${subject}\nTone: ${tone} (${toneDescription(tone)})${
+            customInstructions ? `\nInstructions: ${customInstructions}` : ""
+          }\n\nThread:\n${conversationText}`,
+        },
+      ],
+    }),
+  });
+
+  if (!upstream.ok || !upstream.body) {
+    throw new Error(`Groq stream failed with ${upstream.status}`);
+  }
+
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+  const reader = upstream.body.getReader();
+
+  return new ReadableStream<Uint8Array>({
+    async start(controller) {
+      let buffer = "";
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith("data:")) continue;
+            const payload = trimmed.slice(5).trim();
+            if (payload === "[DONE]") {
+              controller.enqueue(encoder.encode(`data: ${JSON.stringify({ done: true })}\n\n`));
+              continue;
+            }
+            try {
+              const parsed = JSON.parse(payload);
+              const token = parsed?.choices?.[0]?.delta?.content;
+              if (typeof token === "string" && token.length > 0) {
+                controller.enqueue(encoder.encode(`data: ${JSON.stringify({ token })}\n\n`));
+              }
+            } catch {
+              // skip partial SSE line
+            }
+          }
+        }
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ done: true })}\n\n`));
+      } catch (err) {
+        controller.error(err);
+      } finally {
+        controller.close();
+      }
+    },
+  });
 }
