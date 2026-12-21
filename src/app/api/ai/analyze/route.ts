@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { AIService } from "@/server/services/ai-service";
 import { prisma } from "@/lib/prisma";
+import { analyzeThreadSchema } from "@/lib/validators";
 
 export async function POST(request: Request) {
   try {
@@ -14,12 +15,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json().catch(() => ({}));
-    const { threadId, force = true } = body;
-
-    if (!threadId) {
-      return NextResponse.json({ error: "threadId is required in request body" }, { status: 400 });
+    const rawBody = await request.json().catch(() => null);
+    const parsed = analyzeThreadSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || "Invalid request payload" },
+        { status: 400 }
+      );
     }
+
+    const { threadId, force } = parsed.data;
 
     // Verify user owns the thread
     const thread = await prisma.thread.findFirst({

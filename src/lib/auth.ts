@@ -45,6 +45,20 @@ export const auth = betterAuth({
       prompt: "consent",
     },
   },
+  session: {
+    cookieCache: {
+      enabled: true,
+      maxAge: 300, // 5-minute signed cookie cache to reduce Neon DB roundtrips
+    },
+  },
+  advanced: {
+    useSecureCookies: process.env.NODE_ENV === "production",
+    defaultCookieAttributes: {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    },
+  },
   secret: process.env.BETTER_AUTH_SECRET || "priora_executive_better_auth_secret_key_2026",
   baseURL:
     process.env.BETTER_AUTH_URL ||

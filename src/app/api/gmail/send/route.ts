@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { sendGmailMessage, sendGmailReply } from "@/server/services/gmail-service";
+import { sendEmailSchema } from "@/lib/validators";
 
 export async function POST(request: Request) {
   try {
@@ -16,15 +17,16 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = await request.json().catch(() => ({}));
-    const { to, subject, bodyText, threadId, cc, bcc, archiveAfterSend } = body;
-
-    if (!bodyText || typeof bodyText !== "string" || !bodyText.trim()) {
+    const rawBody = await request.json().catch(() => null);
+    const parsed = sendEmailSchema.safeParse(rawBody);
+    if (!parsed.success) {
       return NextResponse.json(
-        { success: false, error: "Email body content is required" },
+        { success: false, error: parsed.error.issues[0]?.message || "Invalid email payload" },
         { status: 400 }
       );
     }
+
+    const { to, subject, bodyText, threadId, cc, bcc, archiveAfterSend } = parsed.data;
 
     // If threadId is provided and no 'to' is specified, treat as reply
     if (threadId && !to) {

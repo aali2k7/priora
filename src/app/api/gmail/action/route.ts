@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { sendGmailReply, modifyGmailThreadLabels } from "@/server/services/gmail-service";
+import { gmailActionSchema } from "@/lib/validators";
 
 export async function POST(request: Request) {
   try {
@@ -14,15 +15,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json().catch(() => ({}));
-    const { action, threadId, value, archiveAfterSend } = body;
-
-    if (!threadId || !action) {
+    const rawBody = await request.json().catch(() => null);
+    const parsed = gmailActionSchema.safeParse(rawBody);
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "threadId and action are required" },
+        { error: parsed.error.issues[0]?.message || "Invalid action payload" },
         { status: 400 }
       );
     }
+
+    const { action, threadId, value, archiveAfterSend } = parsed.data;
 
     const thread = await prisma.thread.findFirst({
       where: {

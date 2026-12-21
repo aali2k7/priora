@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AutomationService } from "@/server/services/automation-service";
+import { adminActionSchema } from "@/lib/validators";
 
 export const dynamic = "force-dynamic";
 
@@ -184,10 +185,18 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Forbidden: Owner access only" }, { status: 403 });
     }
 
-    const body = await req.json().catch(() => ({}));
-    const action = body?.action;
+    const rawBody = await req.json().catch(() => null);
+    const parsed = adminActionSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, error: parsed.error.issues[0]?.message || "Invalid admin payload" },
+        { status: 400 }
+      );
+    }
 
-    if (action === "heal-syncs") {
+    const payload = parsed.data;
+
+    if (payload.action === "heal-syncs") {
       const updated = await prisma.syncState.updateMany({
         where: { status: "syncing" },
         data: { status: "completed" },
@@ -198,13 +207,9 @@ export async function POST(req: Request) {
       });
     }
 
-    if (action === "add-account") {
-      const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
-      const name = typeof body?.name === "string" ? body.name.trim() : "";
-
-      if (!email || !email.includes("@")) {
-        return NextResponse.json({ success: false, error: "Enter a valid email address." }, { status: 400 });
-      }
+    if (payload.action === "add-account") {
+      const email = payload.email.toLowerCase();
+      const name = payload.name || "";
 
       const existing = await prisma.user.findUnique({ where: { email } });
       if (existing) {
@@ -225,36 +230,28 @@ export async function POST(req: Request) {
       });
     }
 
-    if (action === "remove-user") {
-      const userId = typeof body?.userId === "string" ? body.userId : "";
-      if (!userId || userId === session.user.id) {
+    if (payload.action === "remove-user") {
+      if (payload.userId === session.user.id) {
         return NextResponse.json(
           { success: false, error: "Cannot delete the currently signed-in owner account." },
           { status: 400 }
         );
       }
 
-      await prisma.user.delete({ where: { id: userId } });
+      await prisma.user.delete({ where: { id: payload.userId } });
       return NextResponse.json({
         success: true,
         message: "Account removed from Neon PostgreSQL.",
       });
     }
 
-    if (action === "remove-gmail") {
-      const gmailAccountId = typeof body?.gmailAccountId === "string" ? body.gmailAccountId : "";
-      if (!gmailAccountId) {
-        return NextResponse.json({ success: false, error: "Missing gmailAccountId" }, { status: 400 });
-      }
-
-      await prisma.gmailAccount.delete({ where: { id: gmailAccountId } });
+    if (payload.action === "remove-gmail") {
+      await prisma.gmailAccount.delete({ where: { id: payload.gmailAccountId } });
       return NextResponse.json({
         success: true,
         message: "Disconnected Gmail mailbox and cleared its cached threads.",
       });
     }
-
-    return NextResponse.json({ success: false, error: "Unknown admin action" }, { status: 400 });
   } catch (error) {
     console.error("[POST /api/admin/overview] Error:", error);
     return NextResponse.json({ success: false, error: "Admin action failed" }, { status: 500 });

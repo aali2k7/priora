@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { streamDraftWithGroq, isAIAvailable } from "@/lib/gemini";
-import { ToneModifier } from "@/types/ai";
+import { draftStreamSchema } from "@/lib/validators";
 
 export const dynamic = "force-dynamic";
 
@@ -17,15 +17,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json().catch(() => ({}));
-    const threadId = typeof body?.threadId === "string" ? body.threadId : "";
-    const tone = (typeof body?.tone === "string" ? body.tone : "concise") as ToneModifier;
-    const customInstructions =
-      typeof body?.instruction === "string" ? body.instruction.trim() : undefined;
-
-    if (!threadId) {
-      return NextResponse.json({ error: "threadId is required" }, { status: 400 });
+    const rawBody = await request.json().catch(() => null);
+    const parsed = draftStreamSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || "Invalid request payload" },
+        { status: 400 }
+      );
     }
+
+    const { threadId, tone, instruction: customInstructions } = parsed.data;
 
     const thread = await prisma.thread.findFirst({
       where: {

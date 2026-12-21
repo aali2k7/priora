@@ -7,7 +7,9 @@ import { prisma } from "@/lib/prisma";
 import {
   AutomationService,
   CreateRuleInput,
+  RuleAction,
 } from "@/server/services/automation-service";
+import { automationRuleSchema, safeIdSchema } from "@/lib/validators";
 
 async function requireSessionUser() {
   const session = await auth.api.getSession({
@@ -55,14 +57,14 @@ export async function getAutomationStateAction() {
 
 export async function createAutomationRuleAction(input: CreateRuleInput) {
   const user = await requireSessionUser();
-  if (!input.name?.trim() || !input.conditions?.length || !input.actions?.length) {
-    return { success: false, error: "Invalid rule configuration" };
+  const parsed = automationRuleSchema.safeParse(input);
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0]?.message || "Invalid rule configuration" };
   }
 
   const rule = await AutomationService.createRule(user.id, {
-    ...input,
-    name: input.name.trim(),
-    isActive: input.isActive ?? true,
+    ...parsed.data,
+    actions: parsed.data.actions as unknown as RuleAction[],
   });
 
   revalidatePath("/automation");
@@ -71,8 +73,12 @@ export async function createAutomationRuleAction(input: CreateRuleInput) {
 
 export async function toggleAutomationRuleAction(id: string, isActive: boolean) {
   const user = await requireSessionUser();
+  const idCheck = safeIdSchema.safeParse(id);
+  if (!idCheck.success || typeof isActive !== "boolean") {
+    return { success: false, error: "Invalid rule parameters" };
+  }
   await prisma.automationRule.updateMany({
-    where: { id, userId: user.id },
+    where: { id: idCheck.data, userId: user.id },
     data: { isActive },
   });
   revalidatePath("/automation");
@@ -81,8 +87,12 @@ export async function toggleAutomationRuleAction(id: string, isActive: boolean) 
 
 export async function deleteAutomationRuleAction(id: string) {
   const user = await requireSessionUser();
+  const idCheck = safeIdSchema.safeParse(id);
+  if (!idCheck.success) {
+    return { success: false, error: "Invalid rule ID" };
+  }
   await prisma.automationRule.deleteMany({
-    where: { id, userId: user.id },
+    where: { id: idCheck.data, userId: user.id },
   });
   revalidatePath("/automation");
   return { success: true };

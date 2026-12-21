@@ -148,6 +148,8 @@ model Thread {
 
   @@unique([accountId, gmailThreadId])
   @@index([accountId])
+  @@index([accountId, lastMessageAt])
+  @@index([accountId, isArchived])
   @@index([priority])
   @@index([category])
   @@index([lastMessageAt])
@@ -181,6 +183,7 @@ model Email {
   @@unique([accountId, gmailId])
   @@index([threadId])
   @@index([accountId])
+  @@index([accountId, internalDate])
   @@index([internalDate])
 }
 
@@ -304,4 +307,5 @@ model AutomationLog {
   createdAt       DateTime        @default(now())
 
   @@index([userId, createdAt])
+  @@index([userId, status])
 }

@@ -34,9 +34,9 @@ const globalForPrisma = globalThis as unknown as {
 function createPrismaClient() {
   const pool = new Pool({
     connectionString,
-    max: 20,
-    idleTimeoutMillis: 30000,
-    connectionTimeoutMillis: 20000,
+    max: 10,
+    idleTimeoutMillis: 20000,
+    connectionTimeoutMillis: 15000,
   });
   const adapter = new PrismaPg(pool);
   return new PrismaClient({ adapter });

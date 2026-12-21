@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { AIService } from "@/server/services/ai-service";
 import { ToneModifier } from "@/types/ai";
 import { prisma } from "@/lib/prisma";
+import { draftPostSchema, safeIdSchema, toneSchema } from "@/lib/validators";
 
 export async function GET(request: Request) {
   try {
@@ -16,15 +17,18 @@ export async function GET(request: Request) {
     }
 
     const { searchParams } = new URL(request.url);
-    const threadId = searchParams.get("threadId");
-    const tone = (searchParams.get("tone") as ToneModifier) || "concise";
+    const idCheck = safeIdSchema.safeParse(searchParams.get("threadId") || "");
+    const toneCheck = toneSchema.safeParse(searchParams.get("tone") || "concise");
 
-    if (!threadId) {
+    if (!idCheck.success) {
       return NextResponse.json(
-        { error: "threadId query parameter is required" },
+        { error: "Valid threadId query parameter is required" },
         { status: 400 }
       );
     }
+
+    const threadId = idCheck.data;
+    const tone: ToneModifier = toneCheck.success ? toneCheck.data : "concise";
 
     // Verify thread ownership
     const thread = await prisma.thread.findFirst({
@@ -64,7 +68,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json().catch(() => ({}));
+    const rawBody = await request.json().catch(() => null);
+    const parsedBody = draftPostSchema.safeParse(rawBody);
+    if (!parsedBody.success) {
+      return NextResponse.json(
+        { error: parsedBody.error.issues[0]?.message || "Invalid draft payload" },
+        { status: 400 }
+      );
+    }
+
     const {
       instruction,
       prompt,
@@ -76,7 +88,7 @@ export async function POST(request: Request) {
       bodyText,
       threadId,
       availabilitySlots,
-    } = body;
+    } = parsedBody.data;
 
     const selectedTone = (tone as ToneModifier) || "concise";
     let userInstruction = (

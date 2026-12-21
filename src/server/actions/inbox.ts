@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { modifyGmailThreadLabels } from "@/server/services/gmail-service";
 import { syncUserGmailInbox } from "@/server/services/gmail-sync";
+import { safeIdSchema } from "@/lib/validators";
 
 async function requireSessionUser() {
   const session = await auth.api.getSession({
@@ -22,9 +23,13 @@ export async function performThreadAction(
   action: "archive" | "snooze" | "mark_read"
 ) {
   const user = await requireSessionUser();
+  const idCheck = safeIdSchema.safeParse(threadId);
+  if (!idCheck.success || !["archive", "snooze", "mark_read"].includes(action)) {
+    return { success: false, error: "Invalid action parameters" };
+  }
   const thread = await prisma.thread.findFirst({
     where: {
-      OR: [{ id: threadId }, { gmailThreadId: threadId }],
+      OR: [{ id: idCheck.data }, { gmailThreadId: idCheck.data }],
       account: { userId: user.id },
     },
     select: { id: true, gmailThreadId: true },

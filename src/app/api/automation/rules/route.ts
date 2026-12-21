@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AutomationService } from "@/server/services/automation-service";
+import { automationRuleSchema, safeIdSchema } from "@/lib/validators";
 
 export async function GET() {
   try {
@@ -32,23 +33,24 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json().catch(() => ({}));
-    const { name, description, conditions, actions, priorityOrder, isActive } = body;
-
-    if (!name || !conditions || !actions) {
+    const rawBody = await request.json().catch(() => null);
+    const parsed = automationRuleSchema.safeParse(rawBody);
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "Missing required fields: name, conditions, actions" },
+        { error: parsed.error.issues[0]?.message || "Invalid automation rule payload" },
         { status: 400 }
       );
     }
+
+    const { name, description, conditions, actions, priorityOrder, isActive } = parsed.data;
 
     const rule = await AutomationService.createRule(session.user.id, {
       name,
       description,
       conditions,
-      actions,
-      priorityOrder: priorityOrder ? Number(priorityOrder) : 0,
-      isActive: isActive !== undefined ? Boolean(isActive) : true,
+      actions: actions as unknown as import("@/server/services/automation-service").RuleAction[],
+      priorityOrder,
+      isActive,
     });
 
     return NextResponse.json({ success: true, data: rule });
@@ -67,14 +69,14 @@ export async function PATCH(request: Request) {
     }
 
     const body = await request.json().catch(() => ({}));
-    const { id, isActive } = body;
-    if (!id || typeof isActive !== "boolean") {
-      return NextResponse.json({ error: "Missing id or isActive" }, { status: 400 });
+    const idCheck = safeIdSchema.safeParse(body?.id);
+    if (!idCheck.success || typeof body?.isActive !== "boolean") {
+      return NextResponse.json({ error: "Missing or invalid id or isActive" }, { status: 400 });
     }
 
     const updated = await prisma.automationRule.updateMany({
-      where: { id, userId: session.user.id },
-      data: { isActive },
+      where: { id: idCheck.data, userId: session.user.id },
+      data: { isActive: body.isActive },
     });
 
     return NextResponse.json({ success: true, count: updated.count });
@@ -92,13 +94,13 @@ export async function DELETE(request: Request) {
     }
 
     const { searchParams } = new URL(request.url);
-    const id = searchParams.get("id");
-    if (!id) {
-      return NextResponse.json({ error: "Missing rule id" }, { status: 400 });
+    const idCheck = safeIdSchema.safeParse(searchParams.get("id") || "");
+    if (!idCheck.success) {
+      return NextResponse.json({ error: "Invalid rule id" }, { status: 400 });
     }
 
     await prisma.automationRule.deleteMany({
-      where: { id, userId: session.user.id },
+      where: { id: idCheck.data, userId: session.user.id },
     });
 
     return NextResponse.json({ success: true });
