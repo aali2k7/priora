@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ScheduledEmailService } from "@/lib/scheduled-email-service";
+import { ScheduledEmailService } from "@/server/services/scheduled-email-service";
 
 export async function POST(request: Request) {
   try {

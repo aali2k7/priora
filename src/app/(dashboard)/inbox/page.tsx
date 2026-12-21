@@ -1,5 +1,5 @@
 import React from "react";
-import { ThreePaneWorkspace } from "@/components/inbox/three-pane-workspace";
+import { ThreePaneWorkspace } from "@/components/features/inbox/three-pane-workspace";
 
 export const metadata = {
   title: "Inbox & Focused — Priora",

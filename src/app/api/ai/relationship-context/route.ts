@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
-import { RelationshipService } from "@/lib/relationship-service";
+import { RelationshipService } from "@/server/services/relationship-service";
 
 export async function GET(request: Request) {
   try {

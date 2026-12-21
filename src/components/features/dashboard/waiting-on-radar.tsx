@@ -10,7 +10,7 @@ import {
   RefreshCw,
   ExternalLink,
 } from "lucide-react";
-import { WaitingOnItem } from "@/lib/waiting-on-service";
+import { WaitingOnItem } from "@/server/services/waiting-on-service";
 import { Button } from "@/components/ui/button";
 
 export function WaitingOnRadar() {

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { syncGmailHistoryDelta } from "@/lib/gmail-sync";
+import { syncGmailHistoryDelta } from "@/server/services/gmail-sync";
 
 interface PubSubMessagePayload {
   message?: {

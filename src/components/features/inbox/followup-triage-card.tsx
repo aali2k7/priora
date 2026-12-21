@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Clock, Send, ChevronRight, RefreshCw, AlertCircle } from "lucide-react";
-import { FollowUpCandidate } from "@/lib/followup-service";
+import { FollowUpCandidate } from "@/server/services/followup-service";
 import { Button } from "@/components/ui/button";
 
 interface FollowUpTriageBannerProps {

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { AutomationService } from "@/lib/automation-service";
+import { AutomationService } from "@/server/services/automation-service";
 
 export const dynamic = "force-dynamic";
 

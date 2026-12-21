@@ -1,4 +1,4 @@
-import { AutomationAuditLogView } from "@/components/automation/automation-audit-log";
+import { AutomationAuditLogView } from "@/components/features/automation/automation-audit-log";
 
 export const metadata = {
   title: "Automation Audit Log | Priora",

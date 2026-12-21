@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { sendGmailMessage, getValidAccessToken } from "@/lib/gmail-service";
+import { sendGmailMessage, getValidAccessToken } from "@/server/services/gmail-service";
 
 export interface CreateScheduledEmailInput {
   userId: string;

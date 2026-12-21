@@ -38,7 +38,7 @@ function SidebarNavContent({ urgentCount = 0, onOpenCompose }: SidebarNavContent
           label: "Overview",
           href: "/dashboard",
           icon: LayoutDashboard,
-          isActive: pathname === "/dashboard" || pathname === "/briefing",
+          isActive: pathname === "/dashboard",
         },
         {
           label: "Inbox",

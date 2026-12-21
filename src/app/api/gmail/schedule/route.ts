@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
-import { ScheduledEmailService } from "@/lib/scheduled-email-service";
+import { ScheduledEmailService } from "@/server/services/scheduled-email-service";
 import { prisma } from "@/lib/prisma";
 
 export async function GET() {

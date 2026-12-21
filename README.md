@@ -19,7 +19,7 @@
 
 ---
 
-## 🎯 Overview
+##  Overview
 
 Priora is an executive-grade email command center built for founders, executives, and high-velocity teams who receive hundreds of complex communications daily. Instead of drowning in endless threads, Priora delivers instantaneous clarity by answering a single question within five seconds of opening:
 

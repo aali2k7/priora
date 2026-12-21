@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
-import { syncUserGmailInbox } from "@/lib/gmail-sync";
+import { syncUserGmailInbox } from "@/server/services/gmail-sync";
 
 export async function POST(req: Request) {
   try {

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { AIService } from "@/lib/ai-service";
+import { AIService } from "@/server/services/ai-service";
 
 export interface FollowUpCandidate {
   threadId: string;

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { getValidAccessToken } from "@/lib/gmail-service";
+import { getValidAccessToken } from "@/server/services/gmail-service";
 
 export interface TimeSlot {
   start: string; // ISO String UTC

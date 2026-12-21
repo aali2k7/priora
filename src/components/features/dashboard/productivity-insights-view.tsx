@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { RefreshCw, TrendingUp, Clock, CheckCircle2 } from "lucide-react";
-import { ProductivityInsights } from "@/lib/insights-service";
+import { ProductivityInsights } from "@/server/services/insights-service";
 
 interface PieSlice {
   label: string;

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { sendGmailReply, modifyGmailThreadLabels } from "@/lib/gmail-service";
+import { sendGmailReply, modifyGmailThreadLabels } from "@/server/services/gmail-service";
 
 export async function POST(request: Request) {
   try {

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
-import { InsightsService } from "@/lib/insights-service";
+import { InsightsService } from "@/server/services/insights-service";
 
 export async function GET() {
   try {

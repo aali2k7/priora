@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
-import { AIService } from "@/lib/ai-service";
-import { ScheduledEmailService } from "@/lib/scheduled-email-service";
+import { AIService } from "@/server/services/ai-service";
+import { ScheduledEmailService } from "@/server/services/scheduled-email-service";
 import { ToneModifier } from "@/types/ai";
 
 export interface RuleCondition {

@@ -1,8 +1,8 @@
 import { prisma } from "@/lib/prisma";
-import { getValidAccessToken } from "@/lib/gmail-service";
-import { AIService } from "@/lib/ai-service";
-import { AutomationService } from "@/lib/automation-service";
-import { ScheduledEmailService } from "@/lib/scheduled-email-service";
+import { getValidAccessToken } from "@/server/services/gmail-service";
+import { AIService } from "@/server/services/ai-service";
+import { AutomationService } from "@/server/services/automation-service";
+import { ScheduledEmailService } from "@/server/services/scheduled-email-service";
 import { cleanupExpiredLocalData } from "@/lib/retention";
 import { isAIAvailable } from "@/lib/groq";
 import { broadcastServerEvent } from "@/lib/events";

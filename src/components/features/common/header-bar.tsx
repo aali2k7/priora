@@ -29,7 +29,7 @@ function HeaderBarContent({ onOpenCommandMenu }: HeaderBarProps) {
     : MOCK_EXECUTIVE_USER;
 
   let pageTitle = "Overview";
-  if (pathname === "/dashboard" || pathname === "/briefing") {
+  if (pathname === "/dashboard") {
     pageTitle = "Overview";
   } else if (pathname === "/inbox") {
     if (currentView === "focused") pageTitle = "Focused";

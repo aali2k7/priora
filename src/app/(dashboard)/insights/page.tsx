@@ -1,4 +1,4 @@
-import { ProductivityInsightsView } from "@/components/dashboard/productivity-insights-view";
+import { ProductivityInsightsView } from "@/components/features/dashboard/productivity-insights-view";
 
 export const metadata = {
   title: "Executive Velocity & Insights — Priora",

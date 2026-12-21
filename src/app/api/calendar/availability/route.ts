@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
-import { CalendarService } from "@/lib/calendar-service";
+import { CalendarService } from "@/server/services/calendar-service";
 
 export async function POST(request: Request) {
   try {

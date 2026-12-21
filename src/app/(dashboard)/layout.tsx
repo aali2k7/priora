@@ -2,7 +2,7 @@
 
 import React, { ReactNode, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+import { DashboardShell } from "@/components/features/dashboard/dashboard-shell";
 import { useSession } from "@/lib/auth-client";
 import { Sparkles } from "lucide-react";
 

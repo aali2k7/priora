@@ -9,7 +9,7 @@ import {
   ChevronRight,
   TrendingUp,
 } from "lucide-react";
-import { RelationshipContext } from "@/lib/relationship-service";
+import { RelationshipContext } from "@/server/services/relationship-service";
 
 interface RelationshipContextCardProps {
   threadId: string;

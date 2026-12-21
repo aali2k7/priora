@@ -1,8 +1,8 @@
 import React from "react";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
-import { AIService } from "@/lib/ai-service";
-import { DashboardClientView } from "@/components/dashboard/dashboard-client-view";
+import { AIService } from "@/server/services/ai-service";
+import { DashboardClientView } from "@/components/features/dashboard/dashboard-client-view";
 
 export const dynamic = "force-dynamic";
 

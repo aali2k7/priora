@@ -2,15 +2,15 @@
 
 import React, { ReactNode } from "react";
 import dynamic from "next/dynamic";
-import { SidebarNav } from "@/components/common/sidebar-nav";
-import { HeaderBar } from "@/components/common/header-bar";
+import { SidebarNav } from "@/components/features/common/sidebar-nav";
+import { HeaderBar } from "@/components/features/common/header-bar";
 
 const CommandMenu = dynamic(
-  () => import("@/components/common/command-menu").then((m) => m.CommandMenu),
+  () => import("@/components/features/common/command-menu").then((m) => m.CommandMenu),
   { ssr: false }
 );
 const ComposeModal = dynamic(
-  () => import("@/components/inbox/compose-modal").then((m) => m.ComposeModal),
+  () => import("@/components/features/inbox/compose-modal").then((m) => m.ComposeModal),
   { ssr: false }
 );
 
