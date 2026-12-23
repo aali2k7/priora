@@ -12,11 +12,13 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 
 export interface DetectedEventInfo {
   title: string;
-  startDateTime: string; // ISO
-  endDateTime: string;   // ISO
+  startDateTime: string;
+  endDateTime: string;
   formattedDate: string;
   location?: string;
   attendees?: string[];
@@ -37,11 +39,8 @@ export function EventSuggestionBanner({
   const [createdLink, setCreatedLink] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Editable Modal State
   const [title, setTitle] = useState(event.title);
   const [location, setLocation] = useState(event.location || "");
-  const [startDateTime, setStartDateTime] = useState(event.startDateTime);
-  const [endDateTime, setEndDateTime] = useState(event.endDateTime);
 
   const handleConfirmAdd = async () => {
     setIsCreating(true);
@@ -54,9 +53,9 @@ export function EventSuggestionBanner({
         body: JSON.stringify({
           title,
           location: location || undefined,
-          startDateTime,
-          endDateTime,
-          description: event.description || "Created from Priora Email Assistant",
+          startDateTime: event.startDateTime,
+          endDateTime: event.endDateTime,
+          description: event.description || "Created from Priora",
           attendees: event.attendees,
         }),
       });
@@ -77,45 +76,45 @@ export function EventSuggestionBanner({
 
   return (
     <>
-      <div className="rounded-lg border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/5 p-3.5 transition-all ">
-        <div className="flex items-start justify-between">
-          <div className="flex items-start space-x-3">
-            <div className="mt-0.5 flex h-7 w-7 items-center justify-center rounded-md bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]  ">
+      <div className="glass-card rounded-2xl border-[var(--accent-primary-border)] px-4 py-3.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] border border-[var(--accent-primary-border)] shrink-0">
               <Calendar className="h-4 w-4" />
             </div>
 
-            <div className="space-y-1">
-              <div className="flex items-center space-x-2">
-                <span className="text-[10px] font-bold tracking-wider text-[var(--accent-primary)] uppercase ">
-                  Event Detected in Thread
+            <div className="space-y-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-semibold text-[var(--accent-primary)]">
+                  Event detected
                 </span>
                 {createdLink && (
-                  <span className="flex items-center space-x-1 text-[10px] font-semibold text-emerald-600 ">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--status-success-subtle)] border border-[var(--status-success-border)] px-2 py-0.5 text-[10px] font-medium text-[var(--status-success)]">
                     <Check className="h-3 w-3" />
-                    <span>Added to Calendar</span>
+                    <span>Added to calendar</span>
                   </span>
                 )}
               </div>
 
-              <h4 className="text-xs font-semibold text-[var(--text-primary)]">
+              <h4 className="text-xs font-semibold text-[var(--text-primary)] truncate">
                 {event.title}
               </h4>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[var(--text-secondary)]">
-                <span className="flex items-center space-x-1">
+              <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[11px] text-[var(--text-secondary)]">
+                <span className="flex items-center gap-1">
                   <Clock className="h-3 w-3 text-[var(--text-muted)]" />
                   <span>{event.formattedDate}</span>
                 </span>
 
                 {event.location && (
-                  <span className="flex items-center space-x-1">
+                  <span className="flex items-center gap-1">
                     <MapPin className="h-3 w-3 text-[var(--text-muted)]" />
                     <span className="truncate max-w-xs">{event.location}</span>
                   </span>
                 )}
 
                 {event.attendees && event.attendees.length > 0 && (
-                  <span className="flex items-center space-x-1">
+                  <span className="flex items-center gap-1">
                     <Users className="h-3 w-3 text-[var(--text-muted)]" />
                     <span>{event.attendees.length} attendee(s)</span>
                   </span>
@@ -124,15 +123,15 @@ export function EventSuggestionBanner({
             </div>
           </div>
 
-          <div className="flex items-center space-x-1.5 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             {createdLink ? (
               <a
                 href={createdLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center space-x-1 rounded px-2.5 py-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline "
+                className="lusion-pill border border-[var(--accent-primary-border)] bg-[var(--accent-primary-subtle)] px-3 py-1.5 text-xs text-[var(--accent-primary)] hover:opacity-90 focus-ring"
               >
-                <span>Open in Calendar</span>
+                <span>Open Calendar</span>
                 <ExternalLink className="h-3 w-3" />
               </a>
             ) : (
@@ -140,9 +139,8 @@ export function EventSuggestionBanner({
                 variant="primary"
                 size="sm"
                 onClick={() => setIsOpenModal(true)}
-                className="h-7 text-xs space-x-1"
               >
-                <Calendar className="h-3 w-3" />
+                <Calendar className="h-3.5 w-3.5" />
                 <span>Add to Calendar</span>
               </Button>
             )}
@@ -151,7 +149,8 @@ export function EventSuggestionBanner({
               <button
                 type="button"
                 onClick={onDismiss}
-                className="rounded p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                aria-label="Dismiss event suggestion"
+                className="rounded-full p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] cursor-pointer focus-ring"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -160,93 +159,76 @@ export function EventSuggestionBanner({
         </div>
       </div>
 
-      {/* Confirmation & Edit Modal */}
-      {isOpenModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2 text-[var(--accent-primary)]">
-                <Calendar className="h-4 w-4" />
-                <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                  Confirm Calendar Event
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsOpenModal(false)}
-                className="rounded p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
+      <Dialog
+        isOpen={isOpenModal}
+        onClose={() => setIsOpenModal(false)}
+        title="Add to Google Calendar"
+        description="Review the event details before saving."
+      >
+        <div className="space-y-4">
+          {errorMessage && (
+            <div className="rounded-xl border border-[var(--status-urgent-border)] bg-[var(--status-urgent-subtle)] p-3 text-xs text-[var(--status-urgent)] flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
+
+          <div className="space-y-3">
+            <div>
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
+                Event Title
+              </label>
+              <Input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+              />
             </div>
 
-            {errorMessage && (
-              <div className="rounded border border-[var(--status-urgent-border)] bg-[var(--status-urgent-subtle)] p-2.5 text-xs text-[var(--status-urgent)] flex items-center space-x-2">
-                <AlertCircle className="h-4 w-4 shrink-0" />
-                <span>{errorMessage}</span>
-              </div>
-            )}
-
-            <div className="space-y-3">
-              <div>
-                <label className="block text-[11px] font-medium text-[var(--text-secondary)] mb-1">
-                  Event Title
-                </label>
-                <input
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-hidden"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-medium text-[var(--text-secondary)] mb-1">
-                  Location or Video Link
-                </label>
-                <input
-                  type="text"
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  placeholder="e.g. Google Meet or Conference Room A"
-                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-hidden"
-                />
-              </div>
-
-              <div className="rounded-md bg-[var(--bg-canvas)] p-2.5 text-xs text-[var(--text-secondary)] space-y-1 border border-[var(--border-subtle)]">
-                <p className="font-semibold text-[var(--text-primary)]">Time Details:</p>
-                <p>{event.formattedDate}</p>
-                {event.attendees && event.attendees.length > 0 && (
-                  <p className="text-[11px] text-[var(--text-muted)]">
-                    Invitees: {event.attendees.join(", ")}
-                  </p>
-                )}
-              </div>
+            <div>
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
+                Location or Video Link
+              </label>
+              <Input
+                type="text"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="Google Meet or room name"
+              />
             </div>
 
-            <div className="flex items-center justify-end space-x-2 pt-2 border-t border-[var(--border-subtle)]">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setIsOpenModal(false)}
-                disabled={isCreating}
-              >
-                Cancel
-              </Button>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={handleConfirmAdd}
-                disabled={isCreating || !title.trim()}
-                className="space-x-1"
-              >
-                <Check className="h-3 w-3" />
-                <span>{isCreating ? "Adding..." : "Add to Google Calendar"}</span>
-              </Button>
+            <div className="rounded-xl bg-[var(--bg-canvas)]/70 p-3 text-xs text-[var(--text-secondary)] space-y-1 border border-[var(--border-subtle)]">
+              <p className="font-semibold text-[var(--text-primary)]">Time</p>
+              <p>{event.formattedDate}</p>
+              {event.attendees && event.attendees.length > 0 && (
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  Invitees: {event.attendees.join(", ")}
+                </p>
+              )}
             </div>
           </div>
+
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--border-subtle)]">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsOpenModal(false)}
+              disabled={isCreating}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="obsidian"
+              size="sm"
+              onClick={handleConfirmAdd}
+              disabled={isCreating || !title.trim()}
+            >
+              <Check className="h-3.5 w-3.5" />
+              <span>{isCreating ? "Adding..." : "Save Event"}</span>
+            </Button>
+          </div>
         </div>
-      )}
+      </Dialog>
     </>
   );
 }

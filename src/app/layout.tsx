@@ -16,8 +16,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Priora — Intelligent Inbox Workspace",
-  description: "Minimalist, fast email triage and decision workspace.",
+  title: "Priora — Precision Inbox Workspace",
+  description: "Calm, high-precision email triage and decision workspace.",
 };
 
 const themeScript = `

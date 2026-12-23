@@ -361,13 +361,19 @@ export class AutomationService {
             }
 
             // Guardrail D: Recipient Allowlist verification
-            const allowlistDomains = action.parameters?.allowlistDomains || [];
-            const allowlistSenders = action.parameters?.allowlistSenders || [];
+            const allowlistDomains = (action.parameters?.allowlistDomains || [])
+              .map((d) => d.trim().toLowerCase())
+              .filter(Boolean);
+            const allowlistSenders = (action.parameters?.allowlistSenders || [])
+              .map((s) => s.trim().toLowerCase())
+              .filter(Boolean);
 
-            if (
-              allowlistDomains.length > 0 &&
-              !allowlistDomains.includes(senderDomain)
-            ) {
+            const domainAllowed =
+              allowlistDomains.length === 0 || allowlistDomains.includes(senderDomain);
+            const senderAllowed =
+              allowlistSenders.length === 0 || allowlistSenders.includes(senderEmail);
+
+            if (!domainAllowed) {
               await prisma.automationLog.create({
                 data: {
                   userId,
@@ -379,6 +385,24 @@ export class AutomationService {
                   status: "BLOCKED_GUARDRAIL",
                   diagnostics: {
                     reason: `Domain ${senderDomain} not in rule allowlist domains: [${allowlistDomains.join(", ")}]`,
+                  },
+                },
+              });
+              continue;
+            }
+
+            if (!senderAllowed) {
+              await prisma.automationLog.create({
+                data: {
+                  userId,
+                  ruleId: rule.id,
+                  threadId: thread.id,
+                  emailSubject: thread.subject || null,
+                  senderEmail: senderEmail || null,
+                  actionExecuted: "AUTO_SENT",
+                  status: "BLOCKED_GUARDRAIL",
+                  diagnostics: {
+                    reason: `Sender ${senderEmail} not in rule allowlist senders`,
                   },
                 },
               });

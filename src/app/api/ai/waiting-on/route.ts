@@ -19,8 +19,10 @@ export async function GET() {
 
     return NextResponse.json({ success: true, data: items });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal server error";
     console.error("[GET /api/ai/waiting-on] Error:", error);
-    return NextResponse.json({ success: false, error: msg }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: "Failed to load pending items" },
+      { status: 500 }
+    );
   }
 }

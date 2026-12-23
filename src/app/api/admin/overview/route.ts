@@ -252,6 +252,8 @@ export async function POST(req: Request) {
         message: "Disconnected Gmail mailbox and cleared its cached threads.",
       });
     }
+
+    return NextResponse.json({ success: false, error: "Invalid admin action" }, { status: 400 });
   } catch (error) {
     console.error("[POST /api/admin/overview] Error:", error);
     return NextResponse.json({ success: false, error: "Admin action failed" }, { status: 500 });

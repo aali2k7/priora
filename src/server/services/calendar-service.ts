@@ -1,4 +1,3 @@
-import { prisma } from "@/lib/prisma";
 import { getValidAccessToken } from "@/server/services/gmail-service";
 
 export interface TimeSlot {

@@ -139,3 +139,106 @@ export const adminActionSchema = z.discriminatedUnion("action", [
     gmailAccountId: safeIdSchema,
   }),
 ]);
+
+export const isoDateStringSchema = z
+  .string()
+  .trim()
+  .min(1, "Timestamp is required")
+  .max(64, "Invalid timestamp")
+  .refine((val) => !Number.isNaN(Date.parse(val)), "Invalid date/time format");
+
+export const timezoneSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(64)
+  .regex(/^[a-zA-Z0-9_/+:-]+$/, "Invalid timezone");
+
+export const killSwitchSchema = z.object({
+  freeze: z.boolean(),
+});
+
+export const automationRulePatchSchema = z.object({
+  id: safeIdSchema,
+  isActive: z.boolean(),
+});
+
+export const followupPostSchema = z.object({
+  threadId: safeIdSchema,
+});
+
+export const gmailSyncSchema = z.object({
+  force: z.boolean().optional().default(true),
+});
+
+export const scheduleProcessSchema = z.object({
+  workerId: z
+    .string()
+    .trim()
+    .min(1)
+    .max(64)
+    .regex(/^[a-zA-Z0-9_-]+$/, "Invalid workerId")
+    .optional(),
+});
+
+const emailOrListSchema = z.union([
+  safeEmailSchema,
+  z.array(safeEmailSchema).max(20),
+]);
+
+export const scheduleEmailCancelSchema = z.object({
+  action: z.literal("cancel"),
+  scheduledId: safeIdSchema,
+});
+
+export const scheduleEmailRescheduleSchema = z.object({
+  action: z.literal("reschedule"),
+  scheduledId: safeIdSchema,
+  newScheduledAt: isoDateStringSchema,
+  userTimezone: timezoneSchema.optional(),
+  userFormattedTime: z.string().trim().max(120).optional(),
+});
+
+export const scheduleEmailCreateSchema = z.object({
+  action: z.literal("create").optional(),
+  to: z.union([safeEmailSchema, z.literal(""), z.array(safeEmailSchema).min(1).max(20)]).optional(),
+  subject: z.string().trim().max(300).refine(noHeaderInjection, "Invalid subject").optional(),
+  bodyText: z.string().trim().min(1, "Email body content is required").max(50000),
+  cc: emailOrListSchema.optional(),
+  bcc: emailOrListSchema.optional(),
+  threadId: safeIdSchema.optional(),
+  scheduledAt: isoDateStringSchema,
+  userTimezone: timezoneSchema.optional(),
+  userFormattedTime: z.string().trim().max(120).optional(),
+});
+
+export const scheduleEmailSchema = z.union([
+  scheduleEmailCancelSchema,
+  scheduleEmailRescheduleSchema,
+  scheduleEmailCreateSchema,
+]);
+
+export const calendarAvailabilitySchema = z.object({
+  durationMinutes: z.coerce.number().int().min(15).max(240).optional().default(30),
+  daysAhead: z.coerce.number().int().min(1).max(30).optional().default(5),
+  workingHoursStart: z.coerce.number().int().min(0).max(23).optional().default(9),
+  workingHoursEnd: z.coerce.number().int().min(1).max(24).optional().default(17),
+  bufferMinutes: z.coerce.number().int().min(0).max(120).optional().default(15),
+  userTimezone: timezoneSchema.optional().default("UTC"),
+  recipientTimezone: timezoneSchema.optional(),
+  maxSlots: z.coerce.number().int().min(1).max(10).optional().default(3),
+}).refine((d) => d.workingHoursEnd > d.workingHoursStart, {
+  message: "workingHoursEnd must be after workingHoursStart",
+});
+
+export const calendarEventSchema = z.object({
+  title: z.string().trim().min(1, "Event title is required").max(200).refine(noHeaderInjection, "Invalid title"),
+  description: z.string().trim().max(5000).optional(),
+  startDateTime: isoDateStringSchema,
+  endDateTime: isoDateStringSchema,
+  location: z.string().trim().max(300).optional(),
+  attendees: z.array(safeEmailSchema).max(50).optional(),
+  timeZone: timezoneSchema.optional().default("UTC"),
+}).refine((d) => Date.parse(d.endDateTime) > Date.parse(d.startDateTime), {
+  message: "Event end time must be after start time",
+});

@@ -12,51 +12,82 @@ interface DialogProps {
 }
 
 export function Dialog({ isOpen, onClose, title, description, children }: DialogProps) {
+  const dialogRef = React.useRef<HTMLDialogElement>(null);
+  const titleId = React.useId();
+  const pressedOutsideRef = React.useRef(false);
+
   React.useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
     if (isOpen) {
-      document.body.style.overflow = "hidden";
-      window.addEventListener("keydown", handleKeyDown);
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+    } else if (dialog.open) {
+      dialog.close();
     }
-    return () => {
-      document.body.style.overflow = "unset";
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
+
+  const isOutsideRect = (e: React.PointerEvent<HTMLDialogElement>, dialog: HTMLDialogElement) => {
+    const r = dialog.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
 
   if (!isOpen) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      className="priora-dialog"
+      {...({ closedby: "any" } as React.DialogHTMLAttributes<HTMLDialogElement>)}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClose={() => {
+        onClose();
+      }}
+      onPointerDown={(e) => {
+        if (dialogRef.current) {
+          pressedOutsideRef.current = isOutsideRect(e, dialogRef.current);
+        }
+      }}
+      onPointerUp={(e) => {
+        if (dialogRef.current && pressedOutsideRef.current && isOutsideRect(e, dialogRef.current)) {
+          onClose();
+        }
+        pressedOutsideRef.current = false;
+      }}
     >
-      <div
-        className="fixed inset-0 bg-slate-900/20 backdrop-blur-xs transition-opacity duration-150"
-        onClick={onClose}
-      />
-      <div className="relative z-50 w-full max-w-lg glass-panel rounded-3xl p-6 animate-enter">
-        <div className="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+      <div className="glass-panel relative w-full rounded-3xl p-6 text-[var(--text-primary)]">
+        <span aria-hidden="true" className="crosshair-mark absolute top-3.5 left-3.5 hidden sm:block opacity-20" />
+        <span aria-hidden="true" className="crosshair-mark absolute top-3.5 right-3.5 hidden sm:block opacity-20" />
+
+        <div className="flex items-start justify-between gap-4 pb-3.5 border-b border-[var(--border-subtle)]">
           <div>
-            <h2 className="text-sm font-semibold text-[var(--text-primary)]">{title}</h2>
+            <h1 id={titleId} className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
+              {title}
+            </h1>
             {description && (
-              <p className="text-xs text-[var(--text-secondary)] mt-0.5">{description}</p>
+              <p className="text-xs text-[var(--text-secondary)] mt-0.5 leading-relaxed">
+                {description}
+              </p>
             )}
           </div>
           <button
+            type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="rounded-full p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] transition-colors focus-ring cursor-pointer"
+            className="rounded-full border border-transparent p-1.5 text-[var(--text-muted)] hover:border-[var(--border-subtle)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] transition-colors focus-ring cursor-pointer shrink-0"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
+
         <div className="pt-4">{children}</div>
       </div>
-    </div>
+    </dialog>
   );
 }

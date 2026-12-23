@@ -52,9 +52,20 @@ export async function POST(request: Request) {
     }
 
     if (action === "snooze") {
+      let snoozedUntil: Date | null = null;
+      if (value) {
+        const parsedTs = Date.parse(value);
+        if (Number.isNaN(parsedTs)) {
+          return NextResponse.json(
+            { error: "Invalid snooze timestamp" },
+            { status: 400 }
+          );
+        }
+        snoozedUntil = new Date(parsedTs);
+      }
       await prisma.thread.update({
         where: { id: thread.id },
-        data: { isSnoozed: true, snoozedUntil: value ? new Date(value) : null },
+        data: { isSnoozed: true, snoozedUntil },
       });
       return NextResponse.json({ success: true, message: "Thread snoozed" });
     }
@@ -104,9 +115,8 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ error: "Invalid action" }, { status: 400 });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Internal server error";
     console.error("[POST /api/gmail/action] Error:", error);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: "Failed to process thread action" }, { status: 500 });
   }
 }
 

@@ -71,19 +71,25 @@ export class AIService {
     userId?: string
   ): Promise<ExecutiveBriefing> {
     try {
-      const whereClause = userId
-        ? { account: { userId }, isArchived: false }
-        : { isArchived: false };
-
-      const threads = await prisma.thread.findMany({
-        where: whereClause,
-        orderBy: { lastMessageAt: "desc" },
-      });
-
       const today = new Date().toLocaleDateString("en-US", {
         weekday: "short",
         month: "short",
         day: "numeric",
+      });
+
+      if (!userId) {
+        return {
+          date: today,
+          digestSummary: "Sign in to view your executive briefing.",
+          urgentItemCount: 0,
+          waitingOnCount: 0,
+          topActionItems: [],
+        };
+      }
+
+      const threads = await prisma.thread.findMany({
+        where: { account: { userId }, isArchived: false },
+        orderBy: { lastMessageAt: "desc" },
       });
 
       if (threads.length === 0) {

@@ -9,6 +9,7 @@ import { ThreadReader } from "./thread-reader";
 import { NetworkAwareLoader } from "@/components/ui/network-aware-loader";
 import { Inbox, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { getCachedThreads, setCachedThreads } from "@/lib/client-cache";
 
 const ScheduledOutboxView = dynamic(
   () => import("./scheduled-outbox-view").then((m) => m.ScheduledOutboxView),
@@ -17,8 +18,6 @@ const ScheduledOutboxView = dynamic(
     loading: () => <NetworkAwareLoader title="Loading scheduled queue..." />,
   }
 );
-
-import { getCachedThreads, setCachedThreads } from "@/lib/client-cache";
 
 interface ThreePaneWorkspaceProps {
   initialThreads?: EmailThread[];
@@ -48,23 +47,20 @@ export function ThreePaneWorkspace({
   const [activeThreadId, setActiveThreadId] = React.useState<string>(initialThreadId || "");
   const [isMobileViewThread, setIsMobileViewThread] = React.useState(!!initialThreadId);
 
-  // 1. Instant Cache Restoration on Browser Mount
-  React.useEffect(() => {
-    const cached = getCachedThreads();
-    if (cached && cached.length > 0) {
-      setThreads(cached);
-      setIsLoading(false);
-      if (!initialThreadId || !cached.some((t: EmailThread) => t.id === initialThreadId)) {
-        setActiveThreadId((prev) => prev || cached[0].id);
-      }
-    }
-  }, [initialThreadId]);
-
-  // 2. Fetch threads on mount and setup 10-minute cadence & event listeners
+  // Restore cached threads asynchronously and sync live inbox
   React.useEffect(() => {
     let ignore = false;
 
     async function loadWorkspaceData() {
+      const cached = getCachedThreads();
+      if (cached && cached.length > 0 && !ignore) {
+        setThreads(cached);
+        setIsLoading(false);
+        if (!initialThreadId || !cached.some((t: EmailThread) => t.id === initialThreadId)) {
+          setActiveThreadId((prev) => prev || cached[0].id);
+        }
+      }
+
       try {
         const res = await fetch("/api/gmail/threads");
         if (res.ok && !ignore) {
@@ -88,16 +84,17 @@ export function ThreePaneWorkspace({
       }
     }
 
-    loadWorkspaceData();
+    queueMicrotask(() => {
+      void loadWorkspaceData();
+    });
 
     const handleRefresh = () => {
-      loadWorkspaceData();
+      void loadWorkspaceData();
     };
 
     window.addEventListener("priora-email-sent", handleRefresh);
     window.addEventListener("priora-email-synced", handleRefresh);
 
-    // 3. Connect to real-time push event stream (SSE)
     let eventSource: EventSource | null = null;
     try {
       eventSource = new EventSource("/api/events");
@@ -105,11 +102,10 @@ export function ThreePaneWorkspace({
         try {
           const payload = JSON.parse(event.data);
           if (payload.type === "new-email" || payload.type === "sync-complete") {
-            console.log("[Workspace] Real-time email push received via SSE:", payload);
-            loadWorkspaceData();
+            void loadWorkspaceData();
           }
         } catch {
-          // heartbeat or non-json message
+          // heartbeat
         }
       };
     } catch (sseErr) {
@@ -126,7 +122,7 @@ export function ThreePaneWorkspace({
     };
   }, [initialThreadId]);
 
-  // One-time sync check only if inbox is completely empty and initial background sync is running
+  // One-time sync check if inbox is empty while initial background sync runs
   React.useEffect(() => {
     if (!isSyncing || threads.length > 0) return;
 
@@ -149,7 +145,9 @@ export function ThreePaneWorkspace({
       }
     };
 
-    const timerId = setTimeout(pollInitialSync, 5000);
+    const timerId = setTimeout(() => {
+      void pollInitialSync();
+    }, 5000);
 
     return () => {
       ignore = true;
@@ -157,7 +155,6 @@ export function ThreePaneWorkspace({
     };
   }, [isSyncing, threads.length]);
 
-  // Qualification for FOCUSED view derived from real persisted AI analysis
   const isThreadFocused = (t: EmailThread): boolean => {
     if (t.isArchived) return false;
     if (!t.analyzedAt) return false;
@@ -174,7 +171,6 @@ export function ThreePaneWorkspace({
     );
   };
 
-  // Filter threads based on active viewMode and subFilters
   const filteredThreads = React.useMemo(() => {
     if (viewMode === "archived") {
       return threads.filter((t) => t.isArchived);
@@ -195,12 +191,13 @@ export function ThreePaneWorkspace({
         );
       }
       if (focusedFilter === "vip") {
-        return focusedThreads.filter((t) => t.category === "vip" || t.participants.some((p) => p.isVIP));
+        return focusedThreads.filter(
+          (t) => t.category === "vip" || t.participants.some((p) => p.isVIP)
+        );
       }
       return focusedThreads;
     }
 
-    // Default: Inbox (all non-archived threads within 15-day dataset)
     const inboxThreads = threads.filter((t) => !t.isArchived);
     if (inboxFilter === "unread") {
       return inboxThreads.filter((t) => t.isUnread);
@@ -239,7 +236,6 @@ export function ThreePaneWorkspace({
     }
   }, []);
 
-  // Keyboard navigation shortcuts: J (Next), K (Prev)
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (
@@ -273,7 +269,6 @@ export function ThreePaneWorkspace({
     setIsMobileViewThread(true);
   };
 
-  // Syncing or Initial Loading State with Slow-Network Awareness
   if (isLoading || (isSyncing && threads.length === 0)) {
     return (
       <NetworkAwareLoader
@@ -283,10 +278,9 @@ export function ThreePaneWorkspace({
     );
   }
 
-  // Scheduled Outbox Management View
   if (viewMode === "scheduled") {
     return (
-      <div className="flex h-full w-full bg-[var(--bg-canvas)] overflow-hidden">
+      <div className="flex h-full w-full overflow-hidden">
         <div className="flex-1 min-w-0 h-full overflow-hidden">
           <ScheduledOutboxView />
         </div>
@@ -295,10 +289,10 @@ export function ThreePaneWorkspace({
   }
 
   return (
-    <div className="flex h-full w-full bg-[var(--bg-canvas)] overflow-hidden">
-      {/* Left Pane: Thread Feed List (Table-like, Enterprise Proportions) */}
+    <div className="flex h-full w-full overflow-hidden">
+      {/* Left Pane: Translucent Glass Thread Feed */}
       <div
-        className={`w-full lg:w-[380px] xl:w-[420px] shrink-0 h-full border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] ${
+        className={`glass-chrome w-full lg:w-[376px] xl:w-[412px] shrink-0 h-full border-r border-[var(--border-subtle)] ${
           isMobileViewThread ? "hidden lg:block" : "block"
         }`}
       >
@@ -318,40 +312,46 @@ export function ThreePaneWorkspace({
         />
       </div>
 
-      {/* Right Pane: Active Thread Reader & Conversation Timeline */}
+      {/* Right Pane: Architectural Thread Reader */}
       <div
-        className={`flex-1 min-w-0 h-full bg-[var(--bg-canvas)] overflow-hidden ${
+        className={`flex-1 min-w-0 h-full overflow-hidden ${
           !isMobileViewThread ? "hidden lg:block" : "block"
         }`}
       >
         {activeThread ? (
           <div className="flex flex-col h-full">
-            {/* Mobile Back Button Header */}
-            <div className="lg:hidden p-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center">
+            <div className="glass-chrome lg:hidden p-2.5 border-b border-[var(--border-subtle)] flex items-center">
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setIsMobileViewThread(false)}
                 className="text-xs text-[var(--text-secondary)]"
               >
-                <ArrowLeft className="h-3.5 w-3.5 mr-1" />
+                <ArrowLeft className="h-3.5 w-3.5" />
                 <span>Back to list</span>
               </Button>
             </div>
 
             <ThreadReader
+              key={activeThread.id}
               thread={activeThread}
               onThreadUpdated={handleThreadUpdated}
               autoOpenReply={initialAction === "reply"}
             />
           </div>
         ) : (
-          <div className="flex h-full flex-col items-center justify-center p-8 text-center text-[var(--text-muted)] bg-[var(--bg-canvas)]">
-            <Inbox className="h-8 w-8 text-[var(--text-muted)] mb-2" />
-            <p className="text-sm font-semibold text-[var(--text-primary)]">No conversation selected</p>
-            <p className="text-xs text-[var(--text-secondary)] mt-0.5 max-w-sm">
-              Select an email thread from the left list to read messages and AI summaries.
-            </p>
+          <div className="flex h-full flex-col items-center justify-center p-8 text-center">
+            <div className="glass-card rounded-3xl px-8 py-7 max-w-sm space-y-2 relative">
+              <span aria-hidden="true" className="crosshair-mark absolute top-3 left-3 opacity-20" />
+              <span aria-hidden="true" className="crosshair-mark absolute bottom-3 right-3 opacity-20" />
+              <Inbox className="h-7 w-7 text-[var(--text-muted)] mx-auto" />
+              <p className="text-sm font-semibold text-[var(--text-primary)]">
+                No conversation selected
+              </p>
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                Select a thread on the left to read messages, triage quickly, or compose a reply.
+              </p>
+            </div>
           </div>
         )}
       </div>

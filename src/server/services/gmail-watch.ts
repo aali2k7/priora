@@ -81,7 +81,7 @@ export async function setupGmailWatch(userId: string): Promise<WatchResponse> {
     };
   } catch (error) {
     console.error("[Gmail Watch] Error setting up watch:", error);
-    return { success: false, message: String(error) };
+    return { success: false, message: "Failed to register Gmail watch" };
   }
 }
 

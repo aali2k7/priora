@@ -519,7 +519,7 @@ export async function syncUserGmailInbox(
     return { success: true, totalSynced: threadsSyncedCount };
   } catch (error) {
     console.error("[Gmail Sync] Critical error in syncUserGmailInbox:", error);
-    return { success: false, totalSynced: 0, message: String(error) };
+    return { success: false, totalSynced: 0, message: "Gmail sync failed" };
   }
   })();
 
@@ -629,15 +629,6 @@ export async function syncGmailHistoryDelta(
       });
       return { success: true, totalSynced: 0, message: "No new threads in delta" };
     }
-
-    // Pre-load existing labels
-    const existingLabels = await prisma.label.findMany({
-      where: { accountId: account.id },
-      select: { id: true, gmailLabelId: true },
-    });
-    const labelCache = new Map<string, string>(
-      existingLabels.map((l) => [l.gmailLabelId, l.id])
-    );
 
     let syncedThreadsCount = 0;
 
@@ -841,7 +832,7 @@ export async function syncGmailHistoryDelta(
     return { success: true, totalSynced: syncedThreadsCount };
   } catch (error) {
     console.error("[Gmail Delta Sync] Critical error:", error);
-    return { success: false, totalSynced: 0, message: String(error) };
+    return { success: false, totalSynced: 0, message: "Gmail delta sync failed" };
   }
 }
 

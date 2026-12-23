@@ -16,6 +16,7 @@ import {
   Clock,
   TrendingUp,
   Zap,
+  X,
 } from "lucide-react";
 
 interface SidebarNavContentProps {
@@ -91,51 +92,56 @@ function SidebarNavContent({ urgentCount = 0, onOpenCompose }: SidebarNavContent
       {/* Mobile Menu Trigger */}
       <div className="lg:hidden fixed bottom-5 right-5 z-40">
         <button
-          onClick={() => setIsMobileOpen(!isMobileOpen)}
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent-primary)] text-white shadow-lg focus-ring cursor-pointer"
-          aria-label="Toggle Navigation Menu"
+          type="button"
+          onClick={() => setIsMobileOpen((prev) => !prev)}
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent-obsidian)] text-white shadow-[var(--shadow-elevation)] focus-ring cursor-pointer transition-transform active:scale-95"
+          aria-label="Toggle navigation menu"
+          aria-expanded={isMobileOpen}
         >
-          <Menu className="h-4 w-4" />
+          {isMobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         </button>
       </div>
 
       {/* Mobile Drawer */}
       {isMobileOpen && (
         <div
-          className="lg:hidden fixed inset-0 z-40 bg-black/20 backdrop-blur-xs"
+          className="lg:hidden fixed inset-0 z-40 bg-slate-950/20 backdrop-blur-xs"
           onClick={() => setIsMobileOpen(false)}
         >
           <div
-            className="w-64 h-full glass-panel p-4 space-y-5"
+            className="w-64 h-full glass-panel p-5 space-y-6 animate-enter"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
-                Priora
-              </span>
-              <button
+              <Link
+                href="/dashboard"
                 onClick={() => setIsMobileOpen(false)}
-                className="text-xs text-[var(--text-muted)]"
+                className="flex items-center gap-2"
               >
-                Close
-              </button>
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent-primary)]" />
+                <span className="text-sm font-semibold tracking-[0.14em] text-[var(--text-primary)]">
+                  PRIORA
+                </span>
+              </Link>
+              {onOpenCompose && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMobileOpen(false);
+                    onOpenCompose();
+                  }}
+                  aria-label="Compose email"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--accent-primary)] cursor-pointer focus-ring"
+                >
+                  <PenSquare className="h-3.5 w-3.5" />
+                </button>
+              )}
             </div>
-            {onOpenCompose && (
-              <button
-                onClick={() => {
-                  setIsMobileOpen(false);
-                  onOpenCompose();
-                }}
-                className="flex w-full items-center justify-center space-x-2 rounded-full bg-[var(--accent-primary)] text-white py-2 text-xs font-medium"
-              >
-                <PenSquare className="h-3.5 w-3.5" />
-                <span>New Message</span>
-              </button>
-            )}
-            <nav className="space-y-4">
+
+            <nav className="space-y-5" aria-label="Primary navigation">
               {navSections.map((section) => (
                 <div key={section.group} className="space-y-1">
-                  <div className="px-2 text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
+                  <div className="px-2.5 text-[11px] font-medium tracking-wide text-[var(--text-muted)]">
                     {section.group}
                   </div>
                   {section.items.map((item) => {
@@ -146,14 +152,20 @@ function SidebarNavContent({ urgentCount = 0, onOpenCompose }: SidebarNavContent
                         href={item.href}
                         onClick={() => setIsMobileOpen(false)}
                         className={cn(
-                          "flex items-center space-x-2.5 rounded-xl px-3 py-2 text-xs transition-colors",
+                          "flex items-center gap-2.5 rounded-full px-3 py-2 text-xs transition-colors",
                           item.isActive
-                            ? "bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] font-semibold"
-                            : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]"
+                            ? "bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] border border-[var(--accent-primary-border)] font-semibold"
+                            : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] border border-transparent"
                         )}
                       >
-                        <Icon className="h-4 w-4" />
-                        <span>{item.label}</span>
+                        <Icon className="h-3.5 w-3.5 shrink-0" />
+                        <span className="flex-1 truncate">{item.label}</span>
+                        {item.isActive && (
+                          <span
+                            aria-hidden="true"
+                            className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)] shrink-0"
+                          />
+                        )}
                       </Link>
                     );
                   })}
@@ -164,62 +176,92 @@ function SidebarNavContent({ urgentCount = 0, onOpenCompose }: SidebarNavContent
         </div>
       )}
 
-      {/* Desktop Frosted Glass Sidebar */}
+      {/* Desktop Architectural Frosted Sidebar */}
       <aside
         className={cn(
-          "flex flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] backdrop-blur-xl transition-all duration-200 z-30",
-          isCollapsed ? "w-16" : "w-52",
+          "glass-chrome flex flex-col border-r border-[var(--border-subtle)] transition-[width] duration-200 z-30",
+          isCollapsed ? "w-16" : "w-56",
           "hidden lg:flex shrink-0 min-h-screen select-none"
         )}
       >
-        {/* Minimal Brand Header + Subtle Compose Icon */}
-        <div className="flex h-14 items-center justify-between px-4">
+        {/* Minimal Brand Wordmark + Subtle Compose Icon */}
+        <div className="flex h-14 items-center justify-between px-4 border-b border-[var(--border-subtle)]/70">
           {!isCollapsed ? (
-            <Link href="/dashboard" className="flex items-center space-x-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent-primary)] shadow-xs" />
-              <span className="text-[15px] font-semibold tracking-tight text-[var(--text-primary)]">
-                Priora
-              </span>
-            </Link>
+            <div className="flex items-center gap-2.5">
+              <Link href="/dashboard" className="flex items-center gap-2 group focus-ring rounded-full pr-1">
+                <span className="h-2 w-2 rounded-full bg-[var(--accent-primary)] transition-transform group-hover:scale-125" />
+                <span className="text-[13px] font-semibold tracking-[0.16em] text-[var(--text-primary)]">
+                  PRIORA
+                </span>
+              </Link>
+              {onOpenCompose && (
+                <button
+                  type="button"
+                  onClick={onOpenCompose}
+                  className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--accent-primary)] focus-ring transition-colors cursor-pointer"
+                  title="Compose (C)"
+                  aria-label="Compose new email"
+                >
+                  <PenSquare className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
           ) : (
             <Link
               href="/dashboard"
-              className="mx-auto h-3 w-3 rounded-full bg-[var(--accent-primary)]"
+              className="mx-auto flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] focus-ring"
               title="Priora"
-            />
+              aria-label="Priora overview"
+            >
+              <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent-primary)]" />
+            </Link>
           )}
 
-          <div className="flex items-center space-x-1">
-            {!isCollapsed && onOpenCompose && (
+          {!isCollapsed && (
+            <button
+              type="button"
+              onClick={() => setIsCollapsed(true)}
+              className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] focus-ring transition-colors cursor-pointer"
+              title="Collapse sidebar"
+              aria-label="Collapse sidebar"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+
+        {/* Collapsed Expand & Compose Icons */}
+        {isCollapsed && (
+          <div className="flex flex-col items-center gap-1.5 pt-3">
+            {onOpenCompose && (
               <button
+                type="button"
                 onClick={onOpenCompose}
-                className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--accent-primary)] focus-ring transition-colors cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--accent-primary)] focus-ring transition-colors cursor-pointer"
                 title="Compose (C)"
-                aria-label="Compose"
+                aria-label="Compose new email"
               >
                 <PenSquare className="h-3.5 w-3.5" />
               </button>
             )}
             <button
-              onClick={() => setIsCollapsed(!isCollapsed)}
-              className="hidden lg:flex h-7 w-7 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] focus-ring transition-colors cursor-pointer"
-              title={isCollapsed ? "Expand" : "Collapse"}
+              type="button"
+              onClick={() => setIsCollapsed(false)}
+              className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] focus-ring transition-colors cursor-pointer"
+              title="Expand sidebar"
+              aria-label="Expand sidebar"
             >
-              {isCollapsed ? (
-                <ChevronRight className="h-3.5 w-3.5" />
-              ) : (
-                <ChevronLeft className="h-3.5 w-3.5" />
-              )}
+              <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>
-        </div>
+        )}
 
         {/* Navigation Links */}
-        <nav className="flex-1 py-2 px-3 space-y-5 overflow-y-auto custom-scrollbar">
+        <nav className="flex-1 py-4 px-3 space-y-6 overflow-y-auto custom-scrollbar" aria-label="Primary navigation">
           {navSections.map((section, sIdx) => (
             <div key={section.group} className="space-y-1">
               {!isCollapsed && (
-                <div className="px-2.5 pb-1 text-[10px] font-medium tracking-wider text-[var(--text-muted)] uppercase">
+                <div className="px-3 pb-1 text-[11px] font-medium tracking-wide text-[var(--text-muted)]">
                   {section.group}
                 </div>
               )}
@@ -237,13 +279,14 @@ function SidebarNavContent({ urgentCount = 0, onOpenCompose }: SidebarNavContent
                       key={item.label}
                       href={item.href}
                       className={cn(
-                        "flex items-center space-x-2.5 rounded-xl px-2.5 py-2 text-[13px] transition-all group",
+                        "flex items-center gap-2.5 rounded-full px-3 py-2 text-[13px] transition-all group focus-ring border",
                         isActive
-                          ? "bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] font-semibold"
-                          : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] font-normal",
+                          ? "bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] border-[var(--accent-primary-border)] font-semibold shadow-[var(--shadow-subtle)]"
+                          : "border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] font-normal",
                         isCollapsed && "justify-center px-0"
                       )}
                       title={isCollapsed ? item.label : undefined}
+                      aria-current={isActive ? "page" : undefined}
                     >
                       <Icon
                         className={cn(
@@ -255,9 +298,15 @@ function SidebarNavContent({ urgentCount = 0, onOpenCompose }: SidebarNavContent
                       />
                       {!isCollapsed && <span className="flex-1 truncate">{item.label}</span>}
                       {!isCollapsed && typeof item.badge === "number" && (
-                        <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-[var(--status-urgent-subtle)] text-[var(--status-urgent)]">
+                        <span className="text-[11px] font-semibold tabular-nums px-1.5 py-0.2 rounded-full bg-[var(--status-urgent-subtle)] text-[var(--status-urgent)] border border-[var(--status-urgent-border)]">
                           {item.badge}
                         </span>
+                      )}
+                      {!isCollapsed && isActive && typeof item.badge !== "number" && (
+                        <span
+                          aria-hidden="true"
+                          className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)] shrink-0"
+                        />
                       )}
                     </Link>
                   );
@@ -275,7 +324,7 @@ export function SidebarNav(props: SidebarNavContentProps) {
   return (
     <Suspense
       fallback={
-        <aside className="w-52 hidden lg:flex border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] min-h-screen" />
+        <aside className="glass-chrome w-56 hidden lg:flex border-r border-[var(--border-subtle)] min-h-screen" />
       }
     >
       <SidebarNavContent {...props} />

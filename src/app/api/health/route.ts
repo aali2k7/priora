@@ -12,7 +12,8 @@ export async function GET() {
     await prisma.$queryRaw`SELECT 1`;
     dbHealthy = true;
   } catch (err) {
-    dbError = err instanceof Error ? err.message : "Database connection failed";
+    console.error("[GET /api/health] Database health check failed:", err);
+    dbError = "Database connection unavailable";
   }
 
   const envStatus = {

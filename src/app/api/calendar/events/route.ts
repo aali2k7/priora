@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { CalendarService } from "@/server/services/calendar-service";
+import { calendarEventSchema } from "@/lib/validators";
 
 export async function POST(request: Request) {
   try {
@@ -16,33 +17,29 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = await request.json().catch(() => ({}));
-    const { title, description, startDateTime, endDateTime, location, attendees, timeZone } = body;
-
-    if (!title || !startDateTime || !endDateTime) {
+    const rawBody = await request.json().catch(() => null);
+    const parsed = calendarEventSchema.safeParse(rawBody);
+    if (!parsed.success) {
       return NextResponse.json(
-        { success: false, error: "Missing required event fields (title, startDateTime, endDateTime)" },
+        { success: false, error: parsed.error.issues[0]?.message || "Invalid calendar event payload" },
         { status: 400 }
       );
     }
 
-    const result = await CalendarService.createCalendarEvent(session.user.id, {
-      title,
-      description,
-      startDateTime,
-      endDateTime,
-      location,
-      attendees,
-      timeZone: timeZone || "UTC",
-    });
+    const result = await CalendarService.createCalendarEvent(
+      session.user.id,
+      parsed.data
+    );
 
     return NextResponse.json({
       success: true,
       data: result,
     });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal server error";
     console.error("[POST /api/calendar/events] Error:", error);
-    return NextResponse.json({ success: false, error: msg }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: "Failed to create calendar event" },
+      { status: 500 }
+    );
   }
 }

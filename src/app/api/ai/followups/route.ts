@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { FollowUpService } from "@/server/services/followup-service";
+import { followupPostSchema } from "@/lib/validators";
 
 export async function GET(request: Request) {
   try {
@@ -14,7 +15,10 @@ export async function GET(request: Request) {
     }
 
     const { searchParams } = new URL(request.url);
-    const minDays = Number(searchParams.get("minDays")) || 2;
+    const rawMinDays = Number(searchParams.get("minDays"));
+    const minDays = Number.isFinite(rawMinDays)
+      ? Math.min(30, Math.max(1, Math.floor(rawMinDays)))
+      : 2;
 
     const candidates = await FollowUpService.detectFollowUpCandidates(
       session.user.id,
@@ -23,9 +27,11 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ success: true, data: candidates });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal server error";
     console.error("[GET /api/ai/followups] Error:", error);
-    return NextResponse.json({ success: false, error: msg }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: "Failed to load follow-up candidates" },
+      { status: 500 }
+    );
   }
 }
 
@@ -39,25 +45,29 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json().catch(() => ({}));
-    const { threadId } = body;
-
-    if (!threadId) {
+    const rawBody = await request.json().catch(() => null);
+    const parsed = followupPostSchema.safeParse(rawBody);
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "threadId is required" },
+        { error: parsed.error.issues[0]?.message || "Valid threadId is required" },
         { status: 400 }
       );
     }
 
     const draft = await FollowUpService.generateFollowUpDraft(
       session.user.id,
-      threadId
+      parsed.data.threadId
     );
 
     return NextResponse.json({ success: true, draft });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal server error";
+    if (error instanceof Error && error.message === "Thread not found or unauthorized") {
+      return NextResponse.json({ error: "Thread not found or unauthorized" }, { status: 404 });
+    }
     console.error("[POST /api/ai/followups] Error:", error);
-    return NextResponse.json({ success: false, error: msg }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: "Failed to generate follow-up draft" },
+      { status: 500 }
+    );
   }
 }

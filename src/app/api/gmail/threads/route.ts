@@ -55,8 +55,8 @@ export async function GET() {
       );
     }
 
-    // Opportunistically process any due auto-reply / scheduled emails
-    ScheduledEmailService.processDueScheduledEmails().catch(() => {});
+    // Opportunistically process any due auto-reply / scheduled emails for this user
+    ScheduledEmailService.processDueScheduledEmails(undefined, session.user.id).catch(() => {});
 
     if (!account) {
       return NextResponse.json({

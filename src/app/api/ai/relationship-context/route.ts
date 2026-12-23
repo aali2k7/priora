@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { RelationshipService } from "@/server/services/relationship-service";
+import { safeIdSchema } from "@/lib/validators";
 
 export async function GET(request: Request) {
   try {
@@ -14,24 +15,26 @@ export async function GET(request: Request) {
     }
 
     const { searchParams } = new URL(request.url);
-    const threadId = searchParams.get("threadId");
+    const idCheck = safeIdSchema.safeParse(searchParams.get("threadId") || "");
 
-    if (!threadId) {
+    if (!idCheck.success) {
       return NextResponse.json(
-        { error: "threadId query parameter is required" },
+        { error: "Valid threadId query parameter is required" },
         { status: 400 }
       );
     }
 
     const context = await RelationshipService.getThreadRelationshipContext(
       session.user.id,
-      threadId
+      idCheck.data
     );
 
     return NextResponse.json({ success: true, data: context });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal server error";
     console.error("[GET /api/ai/relationship-context] Error:", error);
-    return NextResponse.json({ success: false, error: msg }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: "Failed to load relationship context" },
+      { status: 500 }
+    );
   }
 }

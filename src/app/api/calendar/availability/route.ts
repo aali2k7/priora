@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { CalendarService } from "@/server/services/calendar-service";
+import { calendarAvailabilitySchema } from "@/lib/validators";
 
 export async function POST(request: Request) {
   try {
@@ -16,30 +17,18 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = await request.json().catch(() => ({}));
-    const {
-      durationMinutes,
-      daysAhead,
-      workingHoursStart,
-      workingHoursEnd,
-      bufferMinutes,
-      userTimezone,
-      recipientTimezone,
-      maxSlots,
-    } = body;
+    const rawBody = await request.json().catch(() => ({}));
+    const parsed = calendarAvailabilitySchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, error: parsed.error.issues[0]?.message || "Invalid availability parameters" },
+        { status: 400 }
+      );
+    }
 
     const slots = await CalendarService.findAvailableMeetingSlots(
       session.user.id,
-      {
-        durationMinutes: durationMinutes ? Number(durationMinutes) : 30,
-        daysAhead: daysAhead ? Number(daysAhead) : 5,
-        workingHoursStart: workingHoursStart ? Number(workingHoursStart) : 9,
-        workingHoursEnd: workingHoursEnd ? Number(workingHoursEnd) : 17,
-        bufferMinutes: bufferMinutes ? Number(bufferMinutes) : 15,
-        userTimezone: userTimezone || "UTC",
-        recipientTimezone: recipientTimezone || undefined,
-        maxSlots: maxSlots ? Number(maxSlots) : 3,
-      }
+      parsed.data
     );
 
     return NextResponse.json({
@@ -47,13 +36,15 @@ export async function POST(request: Request) {
       slots,
     });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal server error";
     console.error("[POST /api/calendar/availability] Error:", error);
-    return NextResponse.json({ success: false, error: msg }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: "Failed to check calendar availability" },
+      { status: 500 }
+    );
   }
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const session = await auth.api.getSession({
       headers: await headers(),
@@ -66,9 +57,25 @@ export async function GET() {
       );
     }
 
+    const { searchParams } = new URL(request.url);
+    const parsed = calendarAvailabilitySchema.safeParse({
+      durationMinutes: searchParams.get("durationMinutes") ?? undefined,
+      maxSlots: searchParams.get("maxSlots") ?? undefined,
+      daysAhead: searchParams.get("daysAhead") ?? undefined,
+      userTimezone: searchParams.get("userTimezone") ?? undefined,
+      recipientTimezone: searchParams.get("recipientTimezone") ?? undefined,
+    });
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, error: parsed.error.issues[0]?.message || "Invalid query parameters" },
+        { status: 400 }
+      );
+    }
+
     const slots = await CalendarService.findAvailableMeetingSlots(
       session.user.id,
-      { durationMinutes: 30, maxSlots: 3 }
+      parsed.data
     );
 
     return NextResponse.json({
@@ -76,7 +83,10 @@ export async function GET() {
       slots,
     });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal server error";
-    return NextResponse.json({ success: false, error: msg }, { status: 500 });
+    console.error("[GET /api/calendar/availability] Error:", error);
+    return NextResponse.json(
+      { success: false, error: "Failed to check calendar availability" },
+      { status: 500 }
+    );
   }
 }

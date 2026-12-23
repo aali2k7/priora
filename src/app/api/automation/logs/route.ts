@@ -15,13 +15,17 @@ export async function GET(request: Request) {
 
     const { searchParams } = new URL(request.url);
     const status = searchParams.get("status");
-    const limit = Number(searchParams.get("limit")) || 50;
+    const rawLimit = Number(searchParams.get("limit"));
+    const limit = Number.isFinite(rawLimit)
+      ? Math.min(100, Math.max(1, Math.floor(rawLimit)))
+      : 50;
 
+    const ALLOWED_STATUSES = new Set(["SUCCESS", "BLOCKED_GUARDRAIL", "ERROR"]);
     const whereClause: { userId: string; status?: string } = {
       userId: session.user.id,
     };
 
-    if (status && status !== "ALL") {
+    if (status && status !== "ALL" && ALLOWED_STATUSES.has(status)) {
       whereClause.status = status;
     }
 
@@ -41,8 +45,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ success: true, data: logs });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal server error";
     console.error("[GET /api/automation/logs] Error:", error);
-    return NextResponse.json({ success: false, error: msg }, { status: 500 });
+    return NextResponse.json({ success: false, error: "Internal server error" }, { status: 500 });
   }
 }

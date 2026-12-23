@@ -3,13 +3,19 @@ import { cn } from "@/lib/utils";
 
 export const Card = React.forwardRef<
   HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement> & { variant?: "default" | "surface" | "panel" }
+  React.HTMLAttributes<HTMLDivElement> & {
+    variant?: "default" | "surface" | "panel" | "obsidian";
+  }
 >(({ className, variant = "default", ...props }, ref) => (
   <div
     ref={ref}
     className={cn(
-      "rounded-2xl glass-card text-[var(--text-primary)]",
+      "rounded-2xl text-[var(--text-primary)]",
+      variant === "default" && "glass-card",
+      variant === "surface" && "glass-card",
       variant === "panel" && "glass-panel",
+      variant === "obsidian" &&
+        "bg-[var(--accent-obsidian)] text-white border border-white/10 shadow-[var(--shadow-elevation)]",
       className
     )}
     {...props}

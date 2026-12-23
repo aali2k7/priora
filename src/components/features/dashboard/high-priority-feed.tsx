@@ -11,10 +11,12 @@ export function HighPriorityFeed({ threads }: HighPriorityFeedProps) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between px-1">
-        <h3 className="text-sm font-semibold text-[var(--text-primary)]">Priority Attention</h3>
+        <h3 className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
+          Priority Attention
+        </h3>
         <Link
           href="/inbox"
-          className="text-xs font-medium text-[var(--accent-primary)] hover:underline flex items-center space-x-1"
+          className="text-xs font-medium text-[var(--accent-primary)] hover:underline flex items-center gap-1 focus-ring rounded-full px-2 py-0.5"
         >
           <span>Open Inbox</span>
           <ArrowRight className="h-3 w-3" />
@@ -31,16 +33,18 @@ export function HighPriorityFeed({ threads }: HighPriorityFeedProps) {
             const isUrgent =
               thread.priority === "urgent" ||
               (typeof thread.urgencyScore === "number" && thread.urgencyScore >= 75);
-            const isAction = thread.actionRequired === true || thread.category === "action_required";
+            const isAction =
+              thread.actionRequired === true || thread.category === "action_required";
 
             return (
               <Link
                 key={thread.id}
                 href={`/inbox?threadId=${thread.id}`}
-                className="flex items-center justify-between px-4 py-3.5 hover:bg-[var(--bg-surface-hover)] transition-colors gap-3 group"
+                className="flex items-center justify-between px-4 py-3.5 hover:bg-[var(--bg-surface-hover)] transition-colors gap-3 group focus-ring"
               >
-                <div className="flex items-center space-x-3 min-w-0">
+                <div className="flex items-center gap-3 min-w-0">
                   <span
+                    aria-hidden="true"
                     className={`h-2 w-2 rounded-full shrink-0 ${
                       isUrgent
                         ? "bg-[var(--status-urgent)]"
@@ -59,7 +63,7 @@ export function HighPriorityFeed({ threads }: HighPriorityFeedProps) {
                   </div>
                 </div>
 
-                <span className="text-[11px] text-[var(--text-muted)] shrink-0">
+                <span className="text-[11px] tabular-nums text-[var(--text-muted)] shrink-0">
                   {thread.lastMessageTimestamp}
                 </span>
               </Link>

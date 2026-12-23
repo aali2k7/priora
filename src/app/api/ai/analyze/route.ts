@@ -47,10 +47,9 @@ export async function POST(request: Request) {
       summary,
     });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Failed to analyze thread";
     console.error("[POST /api/ai/analyze] Error analyzing thread:", error);
     return NextResponse.json(
-      { success: false, error: message },
+      { success: false, error: "Failed to analyze thread" },
       { status: 500 }
     );
   }

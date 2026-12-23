@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { AIService } from "@/server/services/ai-service";
 import { prisma } from "@/lib/prisma";
+import { safeIdSchema } from "@/lib/validators";
 
 export async function GET(request: Request) {
   try {
@@ -15,11 +16,16 @@ export async function GET(request: Request) {
     }
 
     const { searchParams } = new URL(request.url);
-    const threadId = searchParams.get("threadId");
+    const idCheck = safeIdSchema.safeParse(searchParams.get("threadId") || "");
 
-    if (!threadId) {
-      return NextResponse.json({ error: "threadId query parameter is required" }, { status: 400 });
+    if (!idCheck.success) {
+      return NextResponse.json(
+        { error: "Valid threadId query parameter is required" },
+        { status: 400 }
+      );
     }
+
+    const threadId = idCheck.data;
 
     // Verify thread ownership
     const thread = await prisma.thread.findFirst({
@@ -39,10 +45,9 @@ export async function GET(request: Request) {
     const summary = await AIService.getThreadSummary(thread.id);
     return NextResponse.json({ summary });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Failed to get thread summary";
     console.error("[GET /api/ai/summary] Error:", error);
     return NextResponse.json(
-      { error: message },
+      { error: "Failed to get thread summary" },
       { status: 500 }
     );
   }

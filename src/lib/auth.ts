@@ -15,19 +15,57 @@ if (isPlaceholderId) {
   );
 }
 
-const resolvedBaseURL =
+const resolvedBaseURL = (
   process.env.BETTER_AUTH_URL ||
   process.env.NEXT_PUBLIC_BETTER_AUTH_URL ||
   process.env.NEXT_PUBLIC_APP_URL ||
-  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000")
+).replace(/\/+$/, "");
 
 const isHttpsBase = resolvedBaseURL.startsWith("https://");
+
+const DEV_FALLBACK_SECRET = "priora_executive_better_auth_secret_key_2026";
+const configuredSecret = (process.env.BETTER_AUTH_SECRET || "").trim();
+const isProd = process.env.NODE_ENV === "production";
+const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
+
+if (!configuredSecret || configuredSecret === DEV_FALLBACK_SECRET) {
+  if (isProd && !isBuildPhase) {
+    throw new Error(
+      "[Better Auth] BETTER_AUTH_SECRET must be set to a unique random value in production."
+    );
+  }
+  console.warn(
+    "[Better Auth Warning]: BETTER_AUTH_SECRET is missing or using the development fallback. Set a unique random secret in production."
+  );
+}
+
+const authSecret = configuredSecret || DEV_FALLBACK_SECRET;
+
+const trustedOrigins = Array.from(
+  new Set(
+    [
+      "http://localhost:3000",
+      "http://127.0.0.1:3000",
+      resolvedBaseURL,
+      process.env.BETTER_AUTH_URL,
+      process.env.NEXT_PUBLIC_BETTER_AUTH_URL,
+      process.env.NEXT_PUBLIC_APP_URL,
+      process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+    ]
+      .filter((origin): origin is string => Boolean(origin && origin.trim()))
+      .map((origin) => origin.trim().replace(/\/+$/, ""))
+  )
+);
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
   account: {
+    // Store encrypted, HttpOnly, CSRF-bound OAuth state in a 10-min cookie rather than
+    // relying on a Neon DB roundtrip + 5-min cookie pair that causes state_mismatch on Safari/localhost.
+    storeStateStrategy: "cookie",
     updateAccountOnSignIn: true,
     accountLinking: {
       enabled: true,
@@ -57,6 +95,9 @@ export const auth = betterAuth({
       maxAge: 300, // 5-minute signed cookie cache to reduce Neon DB roundtrips
     },
   },
+  onAPIError: {
+    errorURL: "/login",
+  },
   advanced: {
     useSecureCookies: isHttpsBase,
     defaultCookieAttributes: {
@@ -65,14 +106,7 @@ export const auth = betterAuth({
       secure: isHttpsBase,
     },
   },
-  secret: process.env.BETTER_AUTH_SECRET || "priora_executive_better_auth_secret_key_2026",
+  secret: authSecret,
   baseURL: resolvedBaseURL,
-  trustedOrigins: [
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-    process.env.BETTER_AUTH_URL,
-    process.env.NEXT_PUBLIC_BETTER_AUTH_URL,
-    process.env.NEXT_PUBLIC_APP_URL,
-    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
-  ].filter(Boolean) as string[],
+  trustedOrigins,
 });

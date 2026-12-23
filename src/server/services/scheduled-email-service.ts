@@ -161,13 +161,17 @@ export class ScheduledEmailService {
    * locks records with atomic status change, refreshes OAuth tokens,
    * dispatches via Gmail API, and handles retries / terminal failures.
    */
-  static async processDueScheduledEmails(workerId: string = `worker_${Date.now()}`) {
+  static async processDueScheduledEmails(
+    workerId: string = `worker_${Date.now()}`,
+    scopedUserId?: string
+  ) {
     const now = new Date();
     const leaseCutoff = new Date(now.getTime() - 5 * 60 * 1000); // 5-minute lease timeout
 
     // Find due items that are SCHEDULED or have a stale SENDING lease
     const dueCandidates = await prisma.scheduledEmail.findMany({
       where: {
+        ...(scopedUserId ? { userId: scopedUserId } : {}),
         scheduledAt: { lte: now },
         OR: [
           { status: "SCHEDULED" },

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { AutomationService } from "@/server/services/automation-service";
+import { killSwitchSchema } from "@/lib/validators";
 
 export async function GET() {
   try {
@@ -16,8 +17,8 @@ export async function GET() {
     const isFrozen = AutomationService.isKillSwitchActive(session.user.id);
     return NextResponse.json({ success: true, isKillSwitchActive: isFrozen });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal server error";
-    return NextResponse.json({ success: false, error: msg }, { status: 500 });
+    console.error("[GET /api/automation/kill-switch] Error:", error);
+    return NextResponse.json({ success: false, error: "Internal server error" }, { status: 500 });
   }
 }
 
@@ -31,21 +32,27 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json().catch(() => ({}));
-    const { freeze } = body;
+    const rawBody = await request.json().catch(() => null);
+    const parsed = killSwitchSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, error: "Invalid kill-switch payload: 'freeze' must be a boolean" },
+        { status: 400 }
+      );
+    }
 
-    AutomationService.setEmergencyKillSwitch(session.user.id, Boolean(freeze));
+    const { freeze } = parsed.data;
+    AutomationService.setEmergencyKillSwitch(session.user.id, freeze);
 
     return NextResponse.json({
       success: true,
-      isKillSwitchActive: Boolean(freeze),
+      isKillSwitchActive: freeze,
       message: freeze
         ? "Emergency Kill Switch activated: all automated replies frozen immediately."
         : "Emergency Kill Switch deactivated: automation resumed.",
     });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal server error";
     console.error("[POST /api/automation/kill-switch] Error:", error);
-    return NextResponse.json({ success: false, error: msg }, { status: 500 });
+    return NextResponse.json({ success: false, error: "Internal server error" }, { status: 500 });
   }
 }

@@ -16,10 +16,9 @@ export async function GET() {
     const briefing = await AIService.getExecutiveBriefing(session.user.id);
     return NextResponse.json({ briefing });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Failed to retrieve executive briefing";
     console.error("[GET /api/ai/briefing] Error:", error);
     return NextResponse.json(
-      { error: message },
+      { error: "Failed to retrieve executive briefing" },
       { status: 500 }
     );
   }

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { syncUserGmailInbox } from "@/server/services/gmail-sync";
+import { gmailSyncSchema } from "@/lib/validators";
 
 export async function POST(req: Request) {
   try {
@@ -16,15 +17,9 @@ export async function POST(req: Request) {
       );
     }
 
-    let force = true;
-    try {
-      const body = await req.json();
-      if (typeof body?.force === "boolean") {
-        force = body.force;
-      }
-    } catch {
-      // Empty or non-JSON body defaults to force=true for manual sync trigger
-    }
+    const rawBody = await req.json().catch(() => ({}));
+    const parsed = gmailSyncSchema.safeParse(rawBody);
+    const force = parsed.success ? parsed.data.force : true;
 
     const result = await syncUserGmailInbox(session.user.id, { force });
     return NextResponse.json(result);

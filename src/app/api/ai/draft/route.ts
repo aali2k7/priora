@@ -51,10 +51,8 @@ export async function GET(request: Request) {
     const draft = await AIService.getDraftResponse(thread.id, tone);
     return NextResponse.json({ draft });
   } catch (error: unknown) {
-    const message =
-      error instanceof Error ? error.message : "Failed to generate AI draft";
     console.error("[GET /api/ai/draft] Error:", error);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: "Failed to generate AI draft" }, { status: 500 });
   }
 }
 
@@ -152,9 +150,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ draft });
   } catch (error: unknown) {
-    const message =
-      error instanceof Error ? error.message : "Failed to generate AI draft";
     console.error("[POST /api/ai/draft] Error:", error);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: "Failed to generate AI draft" }, { status: 500 });
   }
 }

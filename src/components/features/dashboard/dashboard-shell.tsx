@@ -24,7 +24,6 @@ export function DashboardShell({ children }: DashboardShellProps) {
 
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Don't trigger shortcuts if typing in an input or textarea
       const target = e.target as HTMLElement;
       if (
         target?.tagName === "INPUT" ||
@@ -48,24 +47,24 @@ export function DashboardShell({ children }: DashboardShellProps) {
   }, []);
 
   return (
-    <div className="relative flex min-h-screen text-[var(--text-primary)] antialiased transition-colors duration-150">
-      {/* Ambient Drifting Pastel Depth Shapes (Visible Through Frosted Glass Cards) */}
-      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div className="relative flex min-h-screen text-[var(--text-primary)] antialiased">
+      {/* Subtle Drifting Ambient Depth Shapes (Live Behind Liquid Glass Surfaces) */}
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
         <div
-          className="animate-orb-drift absolute -top-24 left-1/4 h-96 w-96 rounded-full blur-3xl opacity-65"
+          className="animate-orb-drift absolute -top-28 left-[18%] h-[28rem] w-[28rem] rounded-full blur-3xl opacity-80"
           style={{ background: "var(--mesh-1)" }}
         />
         <div
-          className="animate-float-slow absolute top-1/3 right-12 h-80 w-80 rounded-full blur-3xl opacity-60"
+          className="animate-float-slow absolute top-[28%] right-[6%] h-[24rem] w-[24rem] rounded-full blur-3xl opacity-75"
           style={{ background: "var(--mesh-2)" }}
         />
         <div
-          className="animate-orb-drift absolute -bottom-24 left-1/3 h-96 w-96 rounded-full blur-3xl opacity-55"
+          className="animate-orb-drift absolute -bottom-28 left-[36%] h-[26rem] w-[26rem] rounded-full blur-3xl opacity-70"
           style={{ background: "var(--mesh-3)" }}
         />
       </div>
 
-      {/* Navigation Sidebar (Fixed Width, Visual Separation) */}
+      {/* Navigation Sidebar */}
       <SidebarNav onOpenCompose={() => setIsComposeOpen(true)} />
 
       {/* Main Workspace Column */}
@@ -91,7 +90,6 @@ export function DashboardShell({ children }: DashboardShellProps) {
         isOpen={isComposeOpen}
         onClose={() => setIsComposeOpen(false)}
         onSentSuccess={() => {
-          // Trigger workspace refresh if in inbox
           if (typeof window !== "undefined") {
             window.dispatchEvent(new CustomEvent("priora-email-sent"));
           }
@@ -100,4 +98,3 @@ export function DashboardShell({ children }: DashboardShellProps) {
     </div>
   );
 }
-

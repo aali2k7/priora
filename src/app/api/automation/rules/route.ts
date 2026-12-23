@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AutomationService } from "@/server/services/automation-service";
-import { automationRuleSchema, safeIdSchema } from "@/lib/validators";
+import { automationRulePatchSchema, automationRuleSchema, safeIdSchema } from "@/lib/validators";
 
 export async function GET() {
   try {
@@ -18,8 +18,8 @@ export async function GET() {
     const rules = await AutomationService.getRules(session.user.id);
     return NextResponse.json({ success: true, data: rules });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal server error";
-    return NextResponse.json({ success: false, error: msg }, { status: 500 });
+    console.error("[GET /api/automation/rules] Error:", error);
+    return NextResponse.json({ success: false, error: "Internal server error" }, { status: 500 });
   }
 }
 
@@ -55,9 +55,8 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true, data: rule });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal server error";
     console.error("[POST /api/automation/rules] Error:", error);
-    return NextResponse.json({ success: false, error: msg }, { status: 500 });
+    return NextResponse.json({ success: false, error: "Internal server error" }, { status: 500 });
   }
 }
 
@@ -68,21 +67,24 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json().catch(() => ({}));
-    const idCheck = safeIdSchema.safeParse(body?.id);
-    if (!idCheck.success || typeof body?.isActive !== "boolean") {
-      return NextResponse.json({ error: "Missing or invalid id or isActive" }, { status: 400 });
+    const rawBody = await request.json().catch(() => null);
+    const parsed = automationRulePatchSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || "Missing or invalid id or isActive" },
+        { status: 400 }
+      );
     }
 
     const updated = await prisma.automationRule.updateMany({
-      where: { id: idCheck.data, userId: session.user.id },
-      data: { isActive: body.isActive },
+      where: { id: parsed.data.id, userId: session.user.id },
+      data: { isActive: parsed.data.isActive },
     });
 
     return NextResponse.json({ success: true, count: updated.count });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal server error";
-    return NextResponse.json({ success: false, error: msg }, { status: 500 });
+    console.error("[PATCH /api/automation/rules] Error:", error);
+    return NextResponse.json({ success: false, error: "Internal server error" }, { status: 500 });
   }
 }
 
@@ -105,7 +107,7 @@ export async function DELETE(request: Request) {
 
     return NextResponse.json({ success: true });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal server error";
-    return NextResponse.json({ success: false, error: msg }, { status: 500 });
+    console.error("[DELETE /api/automation/rules] Error:", error);
+    return NextResponse.json({ success: false, error: "Internal server error" }, { status: 500 });
   }
 }

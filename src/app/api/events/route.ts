@@ -29,7 +29,7 @@ export async function GET(req: Request) {
         );
 
         const onEvent = (event: PrioraServerEvent) => {
-          if (!event.userId || event.userId === userId) {
+          if (event.userId && event.userId === userId) {
             try {
               controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
             } catch {

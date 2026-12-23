@@ -243,16 +243,20 @@ export interface SendEmailOptions {
  * Formats a valid RFC 2822 email message with Base64 content transfer encoding
  * and returns it encoded as RFC 4648 Base64URL (no padding) ready for Gmail API.
  */
+function sanitizeHeaderValue(value: string): string {
+  return value.replace(/[\r\n]+/g, " ").trim();
+}
+
 export function buildRFC2822Message(options: SendEmailOptions): string {
   const toList = Array.isArray(options.to) ? options.to : [options.to];
   const lines: string[] = [];
 
-  lines.push(`From: ${options.from}`);
-  lines.push(`To: ${toList.filter(Boolean).join(", ")}`);
+  lines.push(`From: ${sanitizeHeaderValue(options.from)}`);
+  lines.push(`To: ${toList.map(sanitizeHeaderValue).filter(Boolean).join(", ")}`);
 
   if (options.cc) {
     const ccList = Array.isArray(options.cc) ? options.cc : [options.cc];
-    const validCc = ccList.filter(Boolean);
+    const validCc = ccList.map(sanitizeHeaderValue).filter(Boolean);
     if (validCc.length > 0) {
       lines.push(`Cc: ${validCc.join(", ")}`);
     }
@@ -260,21 +264,22 @@ export function buildRFC2822Message(options: SendEmailOptions): string {
 
   if (options.bcc) {
     const bccList = Array.isArray(options.bcc) ? options.bcc : [options.bcc];
-    const validBcc = bccList.filter(Boolean);
+    const validBcc = bccList.map(sanitizeHeaderValue).filter(Boolean);
     if (validBcc.length > 0) {
       lines.push(`Bcc: ${validBcc.join(", ")}`);
     }
   }
 
   // Encode UTF-8 subject per RFC 2047 MIME
-  const encodedSubject = `=?UTF-8?B?${Buffer.from(options.subject || "(No Subject)", "utf-8").toString("base64")}?=`;
+  const cleanSubject = sanitizeHeaderValue(options.subject || "(No Subject)");
+  const encodedSubject = `=?UTF-8?B?${Buffer.from(cleanSubject, "utf-8").toString("base64")}?=`;
   lines.push(`Subject: ${encodedSubject}`);
 
   if (options.inReplyTo) {
-    lines.push(`In-Reply-To: ${options.inReplyTo}`);
+    lines.push(`In-Reply-To: ${sanitizeHeaderValue(options.inReplyTo)}`);
   }
   if (options.references) {
-    lines.push(`References: ${options.references}`);
+    lines.push(`References: ${sanitizeHeaderValue(options.references)}`);
   }
 
   lines.push("MIME-Version: 1.0");
@@ -408,7 +413,7 @@ export async function sendGmailMessage(params: SendGmailMessageParams): Promise<
 
       return {
         success: false,
-        error: `Gmail API error (${sendRes.status}): ${errText}`,
+        error: `Gmail API error (${sendRes.status}). Please try again later.`,
       };
     }
 
@@ -502,9 +507,8 @@ export async function sendGmailMessage(params: SendGmailMessageParams): Promise<
       threadId: sentThreadId,
     };
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal error sending email";
     console.error("[Gmail Service] Unexpected error in sendGmailMessage:", error);
-    return { success: false, error: msg };
+    return { success: false, error: "Internal error sending email" };
   }
 }
 
@@ -568,9 +572,8 @@ export async function sendGmailReply(
       messageId: sendResult.messageId,
     };
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : "Failed to send thread reply";
     console.error("[Gmail Service] Error in sendGmailReply:", err);
-    return { success: false, error: msg };
+    return { success: false, error: "Failed to send thread reply" };
   }
 }
 
@@ -587,8 +590,12 @@ export async function modifyGmailThreadLabels(
     const accessToken = await getValidAccessToken(userId);
     if (!accessToken) return false;
 
+    if (!/^[a-zA-Z0-9_-]+$/.test(gmailThreadId)) {
+      return false;
+    }
+
     const res = await fetch(
-      `https://gmail.googleapis.com/gmail/v1/users/me/threads/${gmailThreadId}/modify`,
+      `https://gmail.googleapis.com/gmail/v1/users/me/threads/${encodeURIComponent(gmailThreadId)}/modify`,
       {
         method: "POST",
         headers: {

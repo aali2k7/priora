@@ -1,22 +1,20 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Clock,
   Calendar,
   RefreshCw,
-  Send,
   XCircle,
   AlertCircle,
   CheckCircle2,
   Edit2,
   Play,
-  Trash2,
   Globe,
-  Mail,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Dialog } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 
 export interface ScheduledEmailItem {
   id: string;
@@ -55,16 +53,12 @@ export function ScheduledOutboxView() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  // Reschedule Modal State
-  const [reschedulingItem, setReschedulingItem] =
-    useState<ScheduledEmailItem | null>(null);
+  const [reschedulingItem, setReschedulingItem] = useState<ScheduledEmailItem | null>(null);
   const [rescheduleDate, setRescheduleDate] = useState("");
   const [rescheduleTime, setRescheduleTime] = useState("08:00");
   const [isSubmittingReschedule, setIsSubmittingReschedule] = useState(false);
 
-  const fetchScheduled = async () => {
-    setIsLoading(true);
-    setErrorMessage(null);
+  const loadScheduled = useCallback(async () => {
     try {
       const res = await fetch("/api/gmail/schedule");
       if (res.ok) {
@@ -81,11 +75,42 @@ export function ScheduledOutboxView() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchScheduled();
+    let cancelled = false;
+    async function init() {
+      try {
+        const res = await fetch("/api/gmail/schedule");
+        if (cancelled) return;
+        if (res.ok) {
+          const data = await res.json();
+          if (data.data) {
+            setItems(data.data);
+          }
+        } else {
+          setErrorMessage("Failed to load scheduled emails.");
+        }
+      } catch (err) {
+        if (!cancelled) {
+          console.error("[ScheduledOutboxView] Error fetching:", err);
+          setErrorMessage("Network error fetching scheduled emails.");
+        }
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    }
+    void init();
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  const handleRefresh = () => {
+    setIsLoading(true);
+    setErrorMessage(null);
+    void loadScheduled();
+  };
 
   const handleCancel = async (id: string) => {
     setErrorMessage(null);
@@ -96,8 +121,8 @@ export function ScheduledOutboxView() {
         body: JSON.stringify({ action: "cancel", scheduledId: id }),
       });
       if (res.ok) {
-        setSuccessMessage("Scheduled email cancelled successfully.");
-        fetchScheduled();
+        setSuccessMessage("Scheduled email cancelled.");
+        await loadScheduled();
       } else {
         const data = await res.json();
         setErrorMessage(data.error || "Failed to cancel email.");
@@ -118,10 +143,8 @@ export function ScheduledOutboxView() {
       });
       if (res.ok) {
         const data = await res.json();
-        setSuccessMessage(
-          `Processed due queue: ${data.data.processedCount} email(s) evaluated.`
-        );
-        fetchScheduled();
+        setSuccessMessage(`Processed due queue: ${data.data.processedCount} email(s) evaluated.`);
+        await loadScheduled();
       }
     } catch {
       setErrorMessage("Failed to trigger queue processing.");
@@ -178,7 +201,7 @@ export function ScheduledOutboxView() {
       if (res.ok) {
         setSuccessMessage(`Email rescheduled for ${formattedTime}.`);
         setReschedulingItem(null);
-        fetchScheduled();
+        await loadScheduled();
       } else {
         const data = await res.json();
         setErrorMessage(data.error || "Failed to reschedule.");
@@ -197,16 +220,32 @@ export function ScheduledOutboxView() {
 
   const scheduledCount = items.filter((i) => i.status === "SCHEDULED").length;
 
+  const statusPillClass = (status: ScheduledEmailItem["status"]) => {
+    if (status === "SCHEDULED") {
+      return "bg-[var(--status-action-subtle)] text-[var(--status-action)] border-[var(--status-action-border)]";
+    }
+    if (status === "SENDING") {
+      return "bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] border-[var(--accent-primary-border)]";
+    }
+    if (status === "SENT") {
+      return "bg-[var(--status-success-subtle)] text-[var(--status-success)] border-[var(--status-success-border)]";
+    }
+    if (status === "FAILED") {
+      return "bg-[var(--status-urgent-subtle)] text-[var(--status-urgent)] border-[var(--status-urgent-border)]";
+    }
+    return "bg-[var(--bg-canvas)] text-[var(--text-secondary)] border-[var(--border-subtle)]";
+  };
+
   return (
     <div className="p-6 md:p-10 max-w-5xl mx-auto flex flex-col h-full overflow-y-auto custom-scrollbar space-y-6 animate-enter">
-      {/* Clean Frosted Header */}
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="flex items-center space-x-2.5">
-            <h2 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
               Scheduled Outbox
             </h2>
-            <span className="rounded-full bg-[var(--accent-primary-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--accent-primary)]">
+            <span className="rounded-full bg-[var(--accent-primary-subtle)] border border-[var(--accent-primary-border)] px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-[var(--accent-primary)]">
               {scheduledCount} queued
             </span>
           </div>
@@ -215,24 +254,17 @@ export function ScheduledOutboxView() {
           </p>
         </div>
 
-        <div className="flex items-center space-x-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={fetchScheduled}
-            disabled={isLoading}
-            className="rounded-full px-3.5 text-xs space-x-1.5"
-          >
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={handleRefresh} disabled={isLoading}>
             <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? "animate-spin" : ""}`} />
             <span>Refresh</span>
           </Button>
 
           <Button
-            variant="primary"
+            variant="obsidian"
             size="sm"
             onClick={handleProcessDueNow}
             disabled={isProcessing}
-            className="rounded-full px-4 text-xs space-x-1.5"
           >
             <Play className={`h-3.5 w-3.5 ${isProcessing ? "animate-spin" : ""}`} />
             <span>Send Due Now</span>
@@ -240,23 +272,23 @@ export function ScheduledOutboxView() {
         </div>
       </div>
 
-      {/* Alerts */}
+      {/* Feedback Alerts */}
       {errorMessage && (
-        <div className="mx-6 mt-4 flex items-center space-x-2 rounded-md border border-[var(--status-urgent-border)] bg-[var(--status-urgent-subtle)] p-3 text-xs text-[var(--status-urgent)]">
+        <div className="flex items-center gap-2 rounded-2xl border border-[var(--status-urgent-border)] bg-[var(--status-urgent-subtle)] px-4 py-3 text-xs text-[var(--status-urgent)]">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{errorMessage}</span>
         </div>
       )}
 
       {successMessage && (
-        <div className="mx-6 mt-4 flex items-center space-x-2 rounded-md border border-[var(--status-success-border)] bg-[var(--status-success-subtle)] p-3 text-xs text-[var(--status-success)]">
+        <div className="flex items-center gap-2 rounded-2xl border border-[var(--status-success-border)] bg-[var(--status-success-subtle)] px-4 py-3 text-xs text-[var(--status-success)]">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{successMessage}</span>
         </div>
       )}
 
-      {/* Filter Tabs */}
-      <div className="flex items-center space-x-1 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-2">
+      {/* Glass Filter Tabs */}
+      <div className="flex items-center gap-1 overflow-x-auto custom-scrollbar pb-0.5">
         {(
           [
             { id: "SCHEDULED", label: "Scheduled" },
@@ -266,201 +298,172 @@ export function ScheduledOutboxView() {
             { id: "CANCELLED", label: "Cancelled" },
           ] as const
         ).map((tab) => {
-          const count = items.filter((i) =>
-            tab.id === "ALL" ? true : i.status === tab.id
-          ).length;
+          const count = items.filter((i) => (tab.id === "ALL" ? true : i.status === tab.id)).length;
           const isSelected = activeFilter === tab.id;
           return (
             <button
               key={tab.id}
+              type="button"
               onClick={() => setActiveFilter(tab.id)}
-              className={`flex items-center space-x-1.5 rounded-md px-3 py-1 text-xs transition-colors cursor-pointer ${
+              className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs tabular-nums transition-colors cursor-pointer shrink-0 focus-ring border ${
                 isSelected
-                  ? "bg-[var(--bg-surface-selected)] font-semibold text-[var(--accent-primary)]"
-                  : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+                  ? "bg-[var(--accent-primary-subtle)] border-[var(--accent-primary-border)] font-semibold text-[var(--accent-primary)]"
+                  : "border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
               }`}
             >
               <span>{tab.label}</span>
-              <span className="text-[10px] opacity-70">({count})</span>
+              <span className="text-[11px] opacity-75">{count}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Content Area */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-3">
+      {/* Content */}
+      <div className="space-y-3 pb-6">
         {isLoading && items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center text-xs text-[var(--text-muted)] space-y-2">
-            <RefreshCw className="h-6 w-6 animate-spin text-[var(--accent-primary)]" />
+          <div className="glass-card rounded-2xl py-16 text-center text-xs text-[var(--text-muted)] space-y-2">
+            <RefreshCw className="h-5 w-5 animate-spin mx-auto text-[var(--accent-primary)]" />
             <p>Loading scheduled emails...</p>
           </div>
         ) : filteredItems.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-subtle)] py-16 text-center space-y-2">
-            <Clock className="h-8 w-8 text-[var(--text-muted)] stroke-1" />
-            <p className="text-xs font-medium text-[var(--text-primary)]">
-              No emails in {activeFilter.toLowerCase()} status
+          <div className="glass-card rounded-3xl py-16 px-6 text-center space-y-2 relative">
+            <span aria-hidden="true" className="crosshair-mark absolute top-4 left-4 opacity-20" />
+            <span aria-hidden="true" className="crosshair-mark absolute bottom-4 right-4 opacity-20" />
+            <Clock className="h-7 w-7 text-[var(--text-muted)] mx-auto" />
+            <p className="text-sm font-semibold text-[var(--text-primary)]">
+              No {activeFilter.toLowerCase()} emails
             </p>
-            <p className="text-[11px] text-[var(--text-muted)] max-w-xs">
-              When you schedule emails via Compose or Reply, they will appear here until automated dispatch.
+            <p className="text-xs text-[var(--text-secondary)] max-w-xs mx-auto">
+              Emails scheduled from Compose or Reply appear here until delivery.
             </p>
           </div>
         ) : (
-          filteredItems.map((item) => {
-            const isDue = new Date(item.scheduledAt).getTime() <= Date.now();
-            return (
-              <div
-                key={item.id}
-                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-2xs transition-all hover:border-[var(--border-focus)] space-y-3"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
-                  <div className="flex items-center space-x-2">
-                    <span
-                      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                        item.status === "SCHEDULED"
-                          ? "bg-amber-500/10 text-amber-600  border border-amber-500/20"
-                          : item.status === "SENDING"
-                          ? "bg-blue-500/10 text-blue-600  border border-blue-500/20"
-                          : item.status === "SENT"
-                          ? "bg-emerald-500/10 text-emerald-600  border border-emerald-500/20"
-                          : item.status === "FAILED"
-                          ? "bg-rose-500/10 text-rose-600  border border-rose-500/20"
-                          : "bg-zinc-500/10 text-zinc-600  border border-zinc-500/20"
-                      }`}
+          filteredItems.map((item) => (
+            <article
+              key={item.id}
+              className="glass-card rounded-2xl p-5 space-y-3"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-[var(--border-subtle)] pb-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tracking-tight ${statusPillClass(
+                      item.status
+                    )}`}
+                  >
+                    {item.status.charAt(0) + item.status.slice(1).toLowerCase()}
+                  </span>
+
+                  <span className="flex items-center gap-1 text-xs text-[var(--text-primary)] font-medium tabular-nums">
+                    <Calendar className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                    <span>
+                      {item.userFormattedTime || new Date(item.scheduledAt).toLocaleString()}
+                    </span>
+                  </span>
+
+                  <span className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                    <Globe className="h-3 w-3" />
+                    <span>{item.userTimezone}</span>
+                  </span>
+                </div>
+
+                {item.status === "SCHEDULED" && (
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleOpenReschedule(item)}
                     >
-                      {item.status}
-                    </span>
+                      <Edit2 className="h-3 w-3" />
+                      <span>Reschedule</span>
+                    </Button>
 
-                    <span className="flex items-center space-x-1 text-xs text-[var(--text-secondary)] font-medium">
-                      <Calendar className="h-3 w-3" />
-                      <span>
-                        {item.userFormattedTime ||
-                          new Date(item.scheduledAt).toLocaleString()}
-                      </span>
-                    </span>
-
-                    <span className="flex items-center space-x-0.5 text-[10px] text-[var(--text-muted)]">
-                      <Globe className="h-2.5 w-2.5" />
-                      <span>{item.userTimezone}</span>
-                    </span>
-                  </div>
-
-                  {/* Actions for Scheduled Items */}
-                  {item.status === "SCHEDULED" && (
-                    <div className="flex items-center space-x-1.5">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleOpenReschedule(item)}
-                        className="h-7 px-2 text-[11px] space-x-1"
-                      >
-                        <Edit2 className="h-3 w-3" />
-                        <span>Reschedule</span>
-                      </Button>
-
-                      <Button
-                        variant="danger"
-                        size="sm"
-                        onClick={() => handleCancel(item.id)}
-                        className="h-7 px-2 text-[11px] space-x-1"
-                      >
-                        <XCircle className="h-3 w-3" />
-                        <span>Cancel</span>
-                      </Button>
-                    </div>
-                  )}
-                </div>
-
-                {/* Email Metadata */}
-                <div className="space-y-1">
-                  <div className="flex items-center space-x-2 text-xs">
-                    <span className="font-semibold text-[var(--text-primary)]">
-                      To:
-                    </span>
-                    <span className="text-[var(--text-secondary)]">
-                      {(item.toEmails as string[]).join(", ")}
-                    </span>
-                  </div>
-
-                  <h3 className="text-xs font-semibold text-[var(--text-primary)]">
-                    {item.subject}
-                  </h3>
-
-                  <p className="text-[11px] text-[var(--text-secondary)] line-clamp-2 leading-relaxed bg-[var(--bg-canvas)] p-2 rounded border border-[var(--border-subtle)]">
-                    {item.bodyTextEncrypted}
-                  </p>
-                </div>
-
-                {/* Diagnostic Banner if Failed */}
-                {item.status === "FAILED" && item.lastErrorMessage && (
-                  <div className="rounded border border-[var(--status-urgent-border)] bg-[var(--status-urgent-subtle)] p-2 text-[11px] text-[var(--status-urgent)]">
-                    <p className="font-semibold">Dispatch Failure:</p>
-                    <p className="opacity-90">{item.lastErrorMessage}</p>
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      onClick={() => handleCancel(item.id)}
+                    >
+                      <XCircle className="h-3 w-3" />
+                      <span>Cancel</span>
+                    </Button>
                   </div>
                 )}
               </div>
-            );
-          })
+
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="font-medium text-[var(--text-muted)]">To</span>
+                  <span className="text-[var(--text-secondary)]">
+                    {(item.toEmails as string[]).join(", ")}
+                  </span>
+                </div>
+
+                <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                  {item.subject}
+                </h3>
+
+                <p className="text-xs text-[var(--text-secondary)] line-clamp-2 leading-relaxed bg-[var(--bg-canvas)]/70 p-3 rounded-xl border border-[var(--border-subtle)]">
+                  {item.bodyTextEncrypted}
+                </p>
+              </div>
+
+              {item.status === "FAILED" && item.lastErrorMessage && (
+                <div className="rounded-xl border border-[var(--status-urgent-border)] bg-[var(--status-urgent-subtle)] p-3 text-xs text-[var(--status-urgent)]">
+                  <p className="font-semibold">Delivery failed</p>
+                  <p className="opacity-90 mt-0.5">{item.lastErrorMessage}</p>
+                </div>
+              )}
+            </article>
+          ))
         )}
       </div>
 
-      {/* Reschedule Modal */}
-      {reschedulingItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-2xl space-y-4">
-            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-              Reschedule Email
-            </h3>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Update the scheduled dispatch date and time.
-            </p>
-
-            <div className="space-y-3">
-              <div>
-                <label className="block text-[11px] font-medium text-[var(--text-secondary)] mb-1">
-                  New Date
-                </label>
-                <input
-                  type="date"
-                  min={new Date().toISOString().split("T")[0]}
-                  value={rescheduleDate}
-                  onChange={(e) => setRescheduleDate(e.target.value)}
-                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-hidden"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-medium text-[var(--text-secondary)] mb-1">
-                  New Time
-                </label>
-                <input
-                  type="time"
-                  value={rescheduleTime}
-                  onChange={(e) => setRescheduleTime(e.target.value)}
-                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-hidden"
-                />
-              </div>
+      {/* Reschedule Dialog */}
+      <Dialog
+        isOpen={!!reschedulingItem}
+        onClose={() => setReschedulingItem(null)}
+        title="Reschedule Email"
+        description="Choose a new date and time for delivery."
+      >
+        <div className="space-y-4">
+          <div className="space-y-3">
+            <div>
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
+                New Date
+              </label>
+              <Input
+                type="date"
+                value={rescheduleDate}
+                onChange={(e) => setRescheduleDate(e.target.value)}
+              />
             </div>
 
-            <div className="flex items-center justify-end space-x-2 pt-2 border-t border-[var(--border-subtle)]">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setReschedulingItem(null)}
-              >
-                Cancel
-              </Button>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={handleConfirmReschedule}
-                disabled={isSubmittingReschedule}
-              >
-                {isSubmittingReschedule ? "Saving..." : "Save Reschedule"}
-              </Button>
+            <div>
+              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
+                New Time
+              </label>
+              <Input
+                type="time"
+                value={rescheduleTime}
+                onChange={(e) => setRescheduleTime(e.target.value)}
+              />
             </div>
           </div>
+
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--border-subtle)]">
+            <Button variant="outline" size="sm" onClick={() => setReschedulingItem(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="obsidian"
+              size="sm"
+              onClick={handleConfirmReschedule}
+              disabled={isSubmittingReschedule}
+            >
+              {isSubmittingReschedule ? "Saving..." : "Save Schedule"}
+            </Button>
+          </div>
         </div>
-      )}
+      </Dialog>
     </div>
   );
 }

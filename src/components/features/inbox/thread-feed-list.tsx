@@ -56,54 +56,49 @@ export function ThreadFeedList({
   }, [threads, deferredQuery]);
 
   return (
-    <div className="flex flex-col h-full bg-[var(--bg-surface)] min-w-0 select-none">
-      {/* Top Header Section & View Switcher */}
-      <div className="p-3 border-b border-[var(--border-subtle)] space-y-2.5 bg-[var(--bg-surface)]">
-        {/* Primary View Switcher: Inbox | Focused | Archived */}
-        <div className="flex items-center p-0.5 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-subtle)]">
-          <button
-            onClick={() => onViewModeChange("inbox")}
-            className={cn(
-              "flex-1 py-1 px-2 text-center text-xs rounded transition-colors cursor-pointer font-medium",
-              viewMode === "inbox"
-                ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs font-semibold"
-                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-            )}
-          >
-            <span>Inbox</span>
-            <span className="text-[10px] ml-1 text-[var(--text-muted)]">({totalInboxCount})</span>
-          </button>
-
-          <button
-            onClick={() => onViewModeChange("focused")}
-            className={cn(
-              "flex-1 py-1 px-2 text-center text-xs rounded transition-colors cursor-pointer font-medium",
-              viewMode === "focused"
-                ? "bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs font-semibold"
-                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-            )}
-          >
-            <span>Focused</span>
-            <span className="text-[10px] ml-1 text-[var(--text-muted)]">({totalFocusedCount})</span>
-          </button>
-
-          <button
-            onClick={() => onViewModeChange("archived")}
-            className={cn(
-              "flex-1 py-1 px-2 text-center text-xs rounded transition-colors cursor-pointer font-medium",
-              viewMode === "archived"
-                ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs font-semibold"
-                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-            )}
-          >
-            <span>Archived</span>
-            <span className="text-[10px] ml-1 text-[var(--text-muted)]">({totalArchivedCount})</span>
-          </button>
+    <div className="flex flex-col h-full min-w-0 select-none">
+      {/* Header & Glass Pill View Switcher */}
+      <div className="p-3.5 border-b border-[var(--border-subtle)] space-y-2.5">
+        <div className="flex items-center p-1 rounded-full bg-[var(--bg-canvas)]/75 border border-[var(--border-subtle)]">
+          {(
+            [
+              { id: "inbox", label: "Inbox", count: totalInboxCount },
+              { id: "focused", label: "Focused", count: totalFocusedCount },
+              { id: "archived", label: "Archived", count: totalArchivedCount },
+            ] as const
+          ).map((tab) => {
+            const isActive = viewMode === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => onViewModeChange(tab.id)}
+                className={cn(
+                  "flex-1 py-1.5 px-2 text-center text-xs rounded-full transition-all cursor-pointer focus-ring tabular-nums",
+                  isActive
+                    ? tab.id === "focused"
+                      ? "bg-[var(--accent-obsidian)] text-white shadow-[var(--shadow-subtle)] font-semibold"
+                      : "bg-[var(--bg-surface-hover)] text-[var(--text-primary)] shadow-[var(--shadow-subtle)] font-semibold"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium"
+                )}
+              >
+                <span>{tab.label}</span>
+                <span
+                  className={cn(
+                    "text-[10px] ml-1",
+                    isActive && tab.id === "focused" ? "text-white/75" : "text-[var(--text-muted)]"
+                  )}
+                >
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Sub-Filters */}
         {viewMode === "focused" && (
-          <div className="flex items-center space-x-1 overflow-x-auto custom-scrollbar pb-0.5">
+          <div className="flex items-center gap-1 overflow-x-auto custom-scrollbar pb-0.5">
             {(
               [
                 { id: "all", label: "All Focused" },
@@ -114,12 +109,13 @@ export function ThreadFeedList({
             ).map((filter) => (
               <button
                 key={filter.id}
+                type="button"
                 onClick={() => onFocusedFilterChange(filter.id)}
                 className={cn(
-                  "px-2 py-0.5 rounded text-[11px] font-medium shrink-0 transition-colors cursor-pointer",
+                  "px-2.5 py-1 rounded-full text-[11px] font-medium shrink-0 transition-colors cursor-pointer focus-ring border",
                   focusedFilter === filter.id
-                    ? "bg-[var(--bg-surface-selected)] text-[var(--accent-primary)] font-semibold"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    ? "bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] border-[var(--accent-primary-border)] font-semibold"
+                    : "border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
                 )}
               >
                 {filter.label}
@@ -129,7 +125,7 @@ export function ThreadFeedList({
         )}
 
         {viewMode === "inbox" && (
-          <div className="flex items-center space-x-1 overflow-x-auto custom-scrollbar pb-0.5">
+          <div className="flex items-center gap-1 overflow-x-auto custom-scrollbar pb-0.5">
             {(
               [
                 { id: "all", label: "All Mail" },
@@ -138,12 +134,13 @@ export function ThreadFeedList({
             ).map((filter) => (
               <button
                 key={filter.id}
+                type="button"
                 onClick={() => onInboxFilterChange(filter.id)}
                 className={cn(
-                  "px-2 py-0.5 rounded text-[11px] font-medium shrink-0 transition-colors cursor-pointer",
+                  "px-2.5 py-1 rounded-full text-[11px] font-medium shrink-0 transition-colors cursor-pointer focus-ring border",
                   inboxFilter === filter.id
-                    ? "bg-[var(--bg-surface-selected)] text-[var(--accent-primary)] font-semibold"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    ? "bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] border-[var(--accent-primary-border)] font-semibold"
+                    : "border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
                 )}
               >
                 {filter.label}
@@ -152,23 +149,24 @@ export function ThreadFeedList({
           </div>
         )}
 
-        {/* Search Input */}
+        {/* Search Input Pill */}
         <div className="relative">
-          <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-[var(--text-muted)]" />
+          <Search className="pointer-events-none absolute left-3 top-2 h-3.5 w-3.5 text-[var(--text-muted)]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={`Filter ${viewMode}...`}
-            className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] pl-8 pr-2.5 py-1 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-ring transition-colors"
+            aria-label={`Filter ${viewMode} threads`}
+            className="w-full rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-8.5 pr-3 py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] hover:border-[var(--border-hover)] focus-ring transition-colors"
           />
         </div>
       </div>
 
-      {/* Awaiting Reply / Follow-Up Intelligence Banner */}
+      {/* Follow-Up Banner */}
       <FollowUpTriageBanner onSelectThread={onSelectThread} />
 
-      {/* Structured List of Emails */}
+      {/* Crisp Hairline Thread List */}
       <div className="flex-1 overflow-y-auto custom-scrollbar divide-y divide-[var(--border-subtle)]">
         {filteredThreads.length === 0 ? (
           <div className="p-8 text-center text-xs text-[var(--text-muted)]">
@@ -180,78 +178,88 @@ export function ThreadFeedList({
           filteredThreads.map((thread) => {
             const isSelected = thread.id === activeThreadId;
             const senderName = thread.participants[0]?.name || "Unknown";
-            const isUrgent = thread.priority === "urgent" || (typeof thread.urgencyScore === "number" && thread.urgencyScore >= 75);
-            const isAction = thread.actionRequired === true || thread.category === "action_required";
+            const isUrgent =
+              thread.priority === "urgent" ||
+              (typeof thread.urgencyScore === "number" && thread.urgencyScore >= 75);
+            const isAction =
+              thread.actionRequired === true || thread.category === "action_required";
             const isVip = thread.category === "vip" || thread.participants.some((p) => p.isVIP);
 
             return (
               <button
                 key={thread.id}
+                type="button"
                 onClick={() => onSelectThread(thread.id)}
                 className={cn(
-                  "w-full text-left p-3 transition-colors duration-100 relative group cursor-pointer",
+                  "w-full text-left px-4 py-3.5 transition-colors duration-150 relative group cursor-pointer focus-ring",
                   isSelected
                     ? "bg-[var(--bg-surface-selected)]"
-                    : "hover:bg-[var(--bg-surface-hover)] bg-[var(--bg-surface)]"
+                    : "hover:bg-[var(--bg-surface-hover)] bg-transparent"
                 )}
               >
-                {/* Thin Left Selection Accent Indicator */}
                 {isSelected && (
-                  <span className="absolute left-0 top-0 bottom-0 w-[3px] bg-[var(--accent-primary)] " />
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[var(--accent-primary)]"
+                  />
                 )}
 
-                {/* Top Row: Sender + Indicators + Timestamp */}
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center space-x-1.5 min-w-0">
-                    {/* Unread dot */}
+                  <div className="flex items-center gap-1.5 min-w-0">
                     {thread.isUnread && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]  shrink-0" />
+                      <span
+                        aria-label="Unread"
+                        className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)] shrink-0"
+                      />
                     )}
 
                     <span
                       className={cn(
                         "text-xs truncate",
                         thread.isUnread
-                          ? "font-bold text-[var(--text-primary)]"
+                          ? "font-semibold text-[var(--text-primary)]"
                           : "font-medium text-[var(--text-primary)]"
                       )}
                     >
                       {senderName}
                     </span>
 
-                    {/* Tiny Semantic Status Dots */}
                     {isUrgent && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#B83A3A] shrink-0" title="Urgent" />
+                      <span
+                        className="h-1.5 w-1.5 rounded-full bg-[var(--status-urgent)] shrink-0"
+                        title="Urgent"
+                      />
                     )}
                     {isAction && !isUrgent && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#A56B20] shrink-0" title="Action Needed" />
+                      <span
+                        className="h-1.5 w-1.5 rounded-full bg-[var(--status-action)] shrink-0"
+                        title="Action needed"
+                      />
                     )}
                     {isVip && (
-                      <span className="text-[9px] font-mono px-1 rounded bg-[var(--status-ai-subtle)] text-[#526B9E] shrink-0">
+                      <span className="text-[10px] font-medium px-1.5 py-0.2 rounded-full bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] border border-[var(--accent-primary-border)] shrink-0">
                         VIP
                       </span>
                     )}
                   </div>
 
-                  <span className="text-[11px] text-[var(--text-muted)] shrink-0 font-normal">
+                  <span className="text-[11px] tabular-nums text-[var(--text-muted)] shrink-0">
                     {thread.lastMessageTimestamp}
                   </span>
                 </div>
 
-                {/* Subject Line */}
                 <p
                   className={cn(
-                    "text-xs truncate mt-0.5",
+                    "text-xs truncate mt-1 transition-colors",
                     thread.isUnread
                       ? "font-semibold text-[var(--text-primary)]"
-                      : "font-normal text-[var(--text-primary)]"
+                      : "font-normal text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]"
                   )}
                 >
                   {thread.subject}
                 </p>
 
-                {/* Snippet Line */}
-                <p className="text-[11px] text-[var(--text-secondary)] line-clamp-1 mt-0.5 font-normal leading-relaxed">
+                <p className="text-[11px] text-[var(--text-secondary)] line-clamp-1 mt-0.5 leading-relaxed opacity-85">
                   {thread.snippet}
                 </p>
               </button>

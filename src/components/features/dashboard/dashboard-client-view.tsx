@@ -7,7 +7,6 @@ import { EmailThread } from "@/types/email";
 import { ExecutiveBriefing } from "@/types/ai";
 import { HighPriorityFeed } from "./high-priority-feed";
 import { NetworkAwareLoader } from "@/components/ui/network-aware-loader";
-import { ArrowRight } from "lucide-react";
 import { getCachedThreads, setCachedThreads } from "@/lib/client-cache";
 
 const WaitingOnRadar = dynamic(
@@ -34,17 +33,15 @@ export function DashboardClientView({ initialBriefing }: DashboardClientViewProp
   const [isSyncing, setIsSyncing] = useState(false);
 
   useEffect(() => {
-    const cached = getCachedThreads();
-    if (cached && cached.length > 0) {
-      setThreads(cached);
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
     let ignore = false;
 
     async function loadData() {
+      const cached = getCachedThreads();
+      if (cached && cached.length > 0 && !ignore) {
+        setThreads(cached);
+        setIsLoading(false);
+      }
+
       try {
         const [threadsRes, briefingRes] = await Promise.all([
           fetch("/api/gmail/threads"),
@@ -73,9 +70,14 @@ export function DashboardClientView({ initialBriefing }: DashboardClientViewProp
       }
     }
 
-    loadData();
+    const microId = queueMicrotask(() => {
+      void loadData();
+    });
+    void microId;
 
-    const handleRefresh = () => loadData();
+    const handleRefresh = () => {
+      void loadData();
+    };
     window.addEventListener("priora-email-synced", handleRefresh);
     window.addEventListener("priora-email-sent", handleRefresh);
 
@@ -86,7 +88,7 @@ export function DashboardClientView({ initialBriefing }: DashboardClientViewProp
         try {
           const payload = JSON.parse(event.data);
           if (payload.type === "new-email" || payload.type === "sync-complete") {
-            loadData();
+            void loadData();
           }
         } catch {
           // heartbeat
@@ -133,80 +135,96 @@ export function DashboardClientView({ initialBriefing }: DashboardClientViewProp
 
   return (
     <div className="p-6 md:p-10 space-y-8 max-w-5xl mx-auto animate-enter">
-      {/* 1. Apple-Minimal Hero with Live 3D Interactive Orb */}
-      <section className="glass-card rounded-3xl px-7 py-6 md:px-9 md:py-7 flex flex-col md:flex-row md:items-center justify-between gap-6 overflow-hidden">
-        <div className="space-y-3 max-w-lg">
-          <span className="inline-block text-[11px] font-medium text-[var(--text-muted)] tracking-wide">
-            {briefing.date}
-          </span>
-          <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-[var(--text-primary)] leading-tight">
+      {/* 1. Lusion-Inspired Editorial Hero Card with Crosshairs & Liquid 3D Orb */}
+      <section className="relative glass-card rounded-3xl px-7 py-7 md:px-10 md:py-9 flex flex-col md:flex-row md:items-center justify-between gap-6 overflow-hidden">
+        <span aria-hidden="true" className="crosshair-mark absolute top-4 left-4" />
+        <span aria-hidden="true" className="crosshair-mark absolute top-4 right-4" />
+        <span aria-hidden="true" className="crosshair-mark absolute bottom-4 left-4" />
+        <span aria-hidden="true" className="crosshair-mark absolute bottom-4 right-4" />
+
+        <div className="space-y-4 max-w-xl">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-[11px] font-medium text-[var(--text-secondary)]">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]" />
+            <span>{briefing.date}</span>
+          </div>
+
+          <h2 className="text-3xl md:text-[42px] font-semibold tracking-[-0.035em] text-[var(--text-primary)] leading-[1.06]">
             {headline}
           </h2>
-          <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+
+          <p className="text-sm text-[var(--text-secondary)] leading-relaxed max-w-md">
             {activeThreads.length > 0
               ? `${unreadCount} unread across ${activeThreads.length} active conversations.`
               : briefing.digestSummary}
           </p>
-          <div className="pt-1">
+
+          <div className="pt-1 flex flex-wrap items-center gap-3">
             <Link
               href="/inbox?view=focused"
-              className="inline-flex items-center space-x-2 rounded-full bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition-all"
+              className="lusion-pill bg-[var(--accent-obsidian)] hover:bg-[var(--accent-obsidian-hover)] px-5 py-2.5 text-xs tracking-wide text-white shadow-[var(--shadow-subtle)] focus-ring"
             >
-              <span>Review Focused</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <span>REVIEW FOCUSED</span>
+              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--accent-lime)]" />
+            </Link>
+
+            <Link
+              href="/inbox?view=inbox"
+              className="lusion-pill border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] hover:border-[var(--border-hover)] px-4 py-2.5 text-xs text-[var(--text-primary)] focus-ring"
+            >
+              Open Inbox
             </Link>
           </div>
         </div>
 
-        {/* Live 3D Gyroscope Glass Orb */}
-        <div className="hidden sm:flex items-center justify-center shrink-0 -my-4">
-          <Liquid3DOrb size={156} />
+        {/* Interactive 3D Liquid Glass Orb */}
+        <div className="hidden sm:flex items-center justify-center shrink-0 -my-5 pr-2">
+          <Liquid3DOrb size={172} />
         </div>
       </section>
 
-      {/* 2. Three Calm Glass Metric Tiles (Zero AI Buzzwords) */}
-      <section className="grid grid-cols-3 gap-3 md:gap-4">
+      {/* 2. Three Crisp Glass Metric Tiles */}
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
         <Link
           href="/inbox?view=focused"
-          className="glass-card rounded-2xl p-4 md:p-5 hover:-translate-y-0.5 transition-all"
+          className="glass-card rounded-2xl p-5 hover:-translate-y-0.5 hover:border-[var(--border-hover)] focus-ring transition-all"
         >
-          <div className="flex items-center space-x-2">
-            <span className="h-2 w-2 rounded-full bg-[var(--status-urgent)]" />
+          <div className="flex items-center gap-2">
+            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--status-urgent)]" />
             <span className="text-xs font-medium text-[var(--text-secondary)]">Needs Attention</span>
           </div>
-          <p className="mt-2 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+          <p className="mt-2.5 text-3xl font-semibold tracking-tight tabular-nums text-[var(--text-primary)]">
             {urgentCount}
           </p>
         </Link>
 
         <Link
           href="/inbox?view=inbox"
-          className="glass-card rounded-2xl p-4 md:p-5 hover:-translate-y-0.5 transition-all"
+          className="glass-card rounded-2xl p-5 hover:-translate-y-0.5 hover:border-[var(--border-hover)] focus-ring transition-all"
         >
-          <div className="flex items-center space-x-2">
-            <span className="h-2 w-2 rounded-full bg-[var(--accent-primary)]" />
+          <div className="flex items-center gap-2">
+            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--accent-primary)]" />
             <span className="text-xs font-medium text-[var(--text-secondary)]">Unread</span>
           </div>
-          <p className="mt-2 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+          <p className="mt-2.5 text-3xl font-semibold tracking-tight tabular-nums text-[var(--text-primary)]">
             {unreadCount}
           </p>
         </Link>
 
         <Link
           href="/inbox?view=archived"
-          className="glass-card rounded-2xl p-4 md:p-5 hover:-translate-y-0.5 transition-all"
+          className="glass-card rounded-2xl p-5 hover:-translate-y-0.5 hover:border-[var(--border-hover)] focus-ring transition-all"
         >
-          <div className="flex items-center space-x-2">
-            <span className="h-2 w-2 rounded-full bg-[var(--status-success)]" />
+          <div className="flex items-center gap-2">
+            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--status-success)]" />
             <span className="text-xs font-medium text-[var(--text-secondary)]">Archived</span>
           </div>
-          <p className="mt-2 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+          <p className="mt-2.5 text-3xl font-semibold tracking-tight tabular-nums text-[var(--text-primary)]">
             {handledCount}
           </p>
         </Link>
       </section>
 
-      {/* 3. Clean 2-Column Workspace */}
+      {/* 3. Clean 2-Column Glass Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-7">
           <HighPriorityFeed threads={urgentThreads.length > 0 ? urgentThreads : activeThreads} />
@@ -217,7 +235,7 @@ export function DashboardClientView({ initialBriefing }: DashboardClientViewProp
       </div>
 
       {isSyncing && (
-        <p className="text-center text-[11px] text-[var(--text-muted)]">
+        <p className="text-center text-xs text-[var(--text-muted)]">
           Syncing latest threads in background...
         </p>
       )}

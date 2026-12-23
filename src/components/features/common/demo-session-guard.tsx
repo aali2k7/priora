@@ -1,21 +1,28 @@
 "use client";
 
-import React, { ReactNode, useEffect, useState } from "react";
+import React, { ReactNode, useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
+
+const emptySubscribe = () => () => {};
+
+function getDemoSnapshot(): boolean {
+  return localStorage.getItem("priora-demo-session") === "true";
+}
+
+function getServerSnapshot(): boolean {
+  return false;
+}
 
 export function DemoSessionGuard({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const [allowed, setAllowed] = useState(false);
+  const isDemo = useSyncExternalStore(emptySubscribe, getDemoSnapshot, getServerSnapshot);
 
   useEffect(() => {
-    const isDemo = localStorage.getItem("priora-demo-session") === "true";
-    if (!isDemo) {
+    if (!getDemoSnapshot()) {
       router.replace("/login");
-    } else {
-      setAllowed(true);
     }
   }, [router]);
 
-  if (!allowed) return null;
+  if (!isDemo) return null;
   return <>{children}</>;
 }

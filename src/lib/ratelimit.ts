@@ -48,6 +48,7 @@ export async function checkRateLimit(
           ["ZCARD", key],
           ["EXPIRE", key, windowSec],
         ]),
+        signal: AbortSignal.timeout(2500),
       });
 
       if (res.ok) {
@@ -75,8 +76,12 @@ export async function checkRateLimit(
   if (allowed) {
     timestamps.push(now);
   }
-  memoryBuckets.set(identifier, timestamps);
-  pruneBucketsIfNeeded();
+  if (timestamps.length === 0) {
+    memoryBuckets.delete(identifier);
+  } else {
+    memoryBuckets.set(identifier, timestamps);
+    pruneBucketsIfNeeded();
+  }
 
   const oldest = timestamps[0] || now;
   const retryAfterSec = allowed
