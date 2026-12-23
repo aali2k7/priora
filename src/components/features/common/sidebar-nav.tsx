@@ -281,8 +281,8 @@ function SidebarNavContent({ urgentCount = 0, onOpenCompose }: SidebarNavContent
                       className={cn(
                         "flex items-center gap-2.5 rounded-full px-3 py-2 text-[13px] transition-all group focus-ring border",
                         isActive
-                          ? "bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] border-[var(--accent-primary-border)] font-semibold shadow-[var(--shadow-subtle)]"
-                          : "border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] font-normal",
+                          ? "bg-[#0B0D0C] text-white border-[#0B0D0C] font-semibold shadow-sm"
+                          : "border-transparent text-[var(--text-secondary)] hover:bg-black/[0.045] hover:text-[#0A0B0E] font-medium",
                         isCollapsed && "justify-center px-0"
                       )}
                       title={isCollapsed ? item.label : undefined}
@@ -292,8 +292,8 @@ function SidebarNavContent({ urgentCount = 0, onOpenCompose }: SidebarNavContent
                         className={cn(
                           "h-4 w-4 shrink-0 transition-colors",
                           isActive
-                            ? "text-[var(--accent-primary)]"
-                            : "text-[var(--text-muted)] group-hover:text-[var(--text-primary)]"
+                            ? "text-[#B6F527]"
+                            : "text-[var(--text-muted)] group-hover:text-[#0A0B0E]"
                         )}
                       />
                       {!isCollapsed && <span className="flex-1 truncate">{item.label}</span>}
@@ -305,7 +305,7 @@ function SidebarNavContent({ urgentCount = 0, onOpenCompose }: SidebarNavContent
                       {!isCollapsed && isActive && typeof item.badge !== "number" && (
                         <span
                           aria-hidden="true"
-                          className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)] shrink-0"
+                          className="h-1.5 w-1.5 rounded-full bg-[#B6F527] shrink-0"
                         />
                       )}
                     </Link>

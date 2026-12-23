@@ -155,15 +155,21 @@ export default function SettingsPage() {
           </span>
         </div>
 
-        {/* Vivid Multi-Color Refraction Preview Strip */}
-        <div className="relative h-28 rounded-2xl overflow-hidden border border-[#0A0B0E]/10 bg-[#F1F2F8] flex items-center justify-center">
-          <div className="absolute -left-6 -top-8 h-32 w-36 rounded-full bg-[#1638FF] opacity-80" />
-          <div className="absolute left-1/4 -bottom-10 h-32 w-40 rounded-full bg-[#B6F527] opacity-90" />
-          <div className="absolute left-1/2 -top-8 h-28 w-36 rounded-full bg-[#2EE8E8] opacity-85" />
-          <div className="absolute right-10 -bottom-6 h-28 w-32 rounded-full bg-[#FB7185] opacity-80" />
-          <div className="relative z-10 glass-panel rounded-2xl px-6 py-3 flex items-center gap-3 text-xs font-medium text-[#0A0B0E] border border-white/70">
-            <span className="h-2 w-2 rounded-full bg-[#1638FF]" />
-            <span className="tabular-nums">Live refraction preview &mdash; {blurPx}px blur</span>
+        {/* Studio Obsidian Refraction Preview Stage */}
+        <div className="relative h-28 rounded-2xl overflow-hidden border border-white/10 bg-[#0B0D0C] flex items-center justify-center">
+          <div className="absolute -left-6 -top-8 h-36 w-44 rounded-full bg-[#1638FF] blur-xl opacity-85" />
+          <div className="absolute left-1/3 -bottom-12 h-36 w-44 rounded-full bg-[#B6F527] blur-xl opacity-75" />
+          <div className="absolute right-8 -top-6 h-32 w-36 rounded-full bg-[#2EE8E8] blur-xl opacity-75" />
+          <div
+            style={{
+              backdropFilter: `blur(${blurPx}px) saturate(${Math.round(100 + (glassIntensity / 100) * 115)}%)`,
+              WebkitBackdropFilter: `blur(${blurPx}px) saturate(${Math.round(100 + (glassIntensity / 100) * 115)}%)`,
+              backgroundColor: `rgba(255, 255, 255, ${(0.95 - (glassIntensity / 100) * 0.72).toFixed(2)})`,
+            }}
+            className="relative z-10 rounded-2xl px-6 py-3 flex items-center gap-3 text-xs font-semibold text-[#0A0B0E] border border-white/50 shadow-lg transition-all"
+          >
+            <span className="h-2 w-2 rounded-full bg-[#0A0B0E]" />
+            <span className="tabular-nums">Live Glass &mdash; {blurPx}px blur</span>
           </div>
         </div>
 
@@ -177,9 +183,9 @@ export default function SettingsPage() {
             aria-valuetext={`${glassIntensity}% — ${blurPx}px blur`}
             onChange={(e) => setGlassIntensity(Number(e.target.value))}
             style={{
-              background: `linear-gradient(to right, var(--accent-primary) ${glassIntensity}%, rgba(10,11,14,0.14) ${glassIntensity}%)`,
+              background: `linear-gradient(to right, #0A0B0E ${glassIntensity}%, rgba(10,11,14,0.14) ${glassIntensity}%)`,
             }}
-            className="w-full h-2 rounded-full appearance-none cursor-pointer accent-[var(--accent-primary)] focus-ring [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#0A0B0E] [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:shadow-sm [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-[#0A0B0E] [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:shadow-sm"
+            className="w-full h-1.5 rounded-full appearance-none cursor-pointer focus-ring [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#0A0B0E] [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#B6F527] [&::-webkit-slider-thumb]:shadow-sm [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-[#0A0B0E] [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-[#B6F527] [&::-moz-range-thumb]:shadow-sm"
           />
           <div className="flex justify-between text-[11px] font-medium tabular-nums text-[var(--text-muted)]">
             <span>Matte Solid (0%)</span>

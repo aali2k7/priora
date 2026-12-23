@@ -98,31 +98,30 @@ function HeaderBarContent({ onOpenCommandMenu }: HeaderBarProps) {
   };
 
   return (
-    <header className="glass-chrome sticky top-0 z-20 flex h-14 items-center justify-between border-b border-[var(--border-subtle)] px-5 md:px-7 select-none">
+    <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-[var(--border-subtle)] bg-white/78 backdrop-blur-xl px-5 md:px-8 select-none">
       <div className="flex items-center gap-2.5 shrink-0">
-        <h1 className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
+        <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-[var(--text-muted)]">
+          Priora /
+        </span>
+        <h1 className="text-sm font-semibold tracking-tight text-[#0A0B0E]">
           {pageTitle}
         </h1>
       </div>
 
-      {/* Minimal Pill ⌘K Search */}
-      <div className="flex-1 max-w-xs sm:max-w-sm mx-4">
+      {/* Right-aligned Command Search + Sync + Avatar */}
+      <div className="flex items-center gap-2.5 shrink-0">
         <button
           type="button"
           onClick={onOpenCommandMenu}
           aria-label="Open command search"
-          className="flex h-8 w-full items-center justify-between rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-xs text-[var(--text-muted)] hover:border-[var(--border-hover)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-secondary)] focus-ring cursor-pointer transition-colors"
+          className="hidden sm:flex h-8 w-56 items-center justify-between rounded-full border border-[#0A0B0E]/10 bg-[#F4F5F8] px-3.5 text-xs text-[var(--text-muted)] hover:border-[#0A0B0E]/25 hover:bg-white hover:text-[#0A0B0E] focus-ring cursor-pointer transition-all"
         >
           <span className="flex items-center gap-2 truncate">
             <Search className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0" />
-            <span className="truncate">Search commands...</span>
+            <span className="truncate">Search...</span>
           </span>
-          <ShortcutKey className="rounded-full px-1.5 py-0 text-[10px] ml-2">⌘K</ShortcutKey>
+          <ShortcutKey className="rounded-full px-1.5 py-0 text-[10px]">⌘K</ShortcutKey>
         </button>
-      </div>
-
-      {/* Minimal Right Controls */}
-      <div className="flex items-center gap-2 shrink-0">
         <button
           type="button"
           onClick={handleManualSync}

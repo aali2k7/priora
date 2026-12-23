@@ -48,19 +48,23 @@ export function DashboardShell({ children }: DashboardShellProps) {
 
   return (
     <div className="relative flex min-h-screen text-[var(--text-primary)] antialiased">
-      {/* Subtle Drifting Ambient Depth Shapes (Live Behind Liquid Glass Surfaces) */}
+      {/* Crisp Architectural Studio Grid + Subtle Restrained Theme Depth */}
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
         <div
-          className="animate-orb-drift absolute -top-28 left-[18%] h-[28rem] w-[28rem] rounded-full blur-3xl opacity-80"
+          className="absolute inset-0 opacity-[0.38]"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, rgba(10, 11, 14, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(10, 11, 14, 0.045) 1px, transparent 1px)",
+            backgroundSize: "56px 56px",
+          }}
+        />
+        <div
+          className="absolute -top-40 right-[10%] h-[30rem] w-[30rem] rounded-full blur-3xl opacity-70"
           style={{ background: "var(--mesh-1)" }}
         />
         <div
-          className="animate-float-slow absolute top-[28%] right-[6%] h-[24rem] w-[24rem] rounded-full blur-3xl opacity-75"
+          className="absolute bottom-[-12rem] left-[22%] h-[28rem] w-[28rem] rounded-full blur-3xl opacity-55"
           style={{ background: "var(--mesh-2)" }}
-        />
-        <div
-          className="animate-orb-drift absolute -bottom-28 left-[36%] h-[26rem] w-[26rem] rounded-full blur-3xl opacity-70"
-          style={{ background: "var(--mesh-3)" }}
         />
       </div>
 

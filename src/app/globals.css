@@ -42,10 +42,10 @@
   --accent-obsidian-hover: #212328;
   --accent-cyan: #2EE8E8;
 
-  /* Luminous Ambient Mesh Orbs Behind Glass */
-  --mesh-1: rgba(98, 128, 255, 0.34);
-  --mesh-2: rgba(46, 232, 232, 0.24);
-  --mesh-3: rgba(186, 178, 255, 0.32);
+  /* Restrained Cool Architectural Aura Behind Glass (Zero Muddy Soup) */
+  --mesh-1: rgba(22, 56, 255, 0.14);
+  --mesh-2: rgba(46, 232, 232, 0.10);
+  --mesh-3: rgba(10, 11, 14, 0.04);
 
   /* Semantic Status Pills */
   --status-urgent: #BE263C;
@@ -96,34 +96,34 @@ html.gray {
 
 /* 1. Velvet Dusk (Lavender) */
 html[data-accent-theme="lavender"] {
-  --bg-canvas: #F4F1FF;
-  --bg-surface-selected: rgba(237, 232, 255, 0.88);
+  --bg-canvas: #F3F2F8;
+  --bg-surface-selected: rgba(237, 232, 255, 0.92);
   --accent-primary: #6D28D9;
   --accent-primary-hover: #5B21B6;
   --accent-primary-subtle: #F2EDFF;
   --accent-primary-border: #D9CCFC;
-  --mesh-1: rgba(176, 152, 253, 0.56);
-  --mesh-2: rgba(224, 198, 255, 0.48);
-  --mesh-3: rgba(142, 166, 252, 0.42);
+  --mesh-1: rgba(109, 40, 217, 0.15);
+  --mesh-2: rgba(167, 139, 250, 0.12);
+  --mesh-3: rgba(10, 11, 14, 0.03);
 }
 
 /* 2. Sakura Silk (Pink) */
 html[data-accent-theme="pink"] {
-  --bg-canvas: #FFF2F7;
-  --bg-surface-selected: rgba(252, 231, 243, 0.88);
+  --bg-canvas: #F6F2F4;
+  --bg-surface-selected: rgba(252, 231, 243, 0.92);
   --accent-primary: #C41E6A;
   --accent-primary-hover: #A61557;
   --accent-primary-subtle: #FDEFF5;
   --accent-primary-border: #F9C6DE;
-  --mesh-1: rgba(249, 168, 212, 0.54);
-  --mesh-2: rgba(254, 205, 211, 0.48);
-  --mesh-3: rgba(212, 200, 254, 0.42);
+  --mesh-1: rgba(196, 30, 106, 0.12);
+  --mesh-2: rgba(244, 114, 182, 0.10);
+  --mesh-3: rgba(10, 11, 14, 0.03);
 }
 
 /* 3. Kawaii Ribbon (Hello Kitty Pastel) */
 html[data-accent-theme="hello-kitty"] {
-  --bg-canvas: #FFEFF6;
-  --bg-surface-selected: rgba(255, 226, 240, 0.9);
+  --bg-canvas: #F9F1F5;
+  --bg-surface-selected: rgba(255, 226, 240, 0.92);
   --accent-primary: #DB2777;
   --accent-primary-hover: #BE185D;
   --accent-primary-subtle: #FFE6F2;
@@ -131,25 +131,25 @@ html[data-accent-theme="hello-kitty"] {
   --status-ai: #BE123C;
   --status-ai-subtle: #FFF1F2;
   --status-ai-border: #FECDD3;
-  --mesh-1: rgba(244, 114, 182, 0.42);
-  --mesh-2: rgba(253, 224, 71, 0.28);
-  --mesh-3: rgba(251, 113, 133, 0.36);
+  --mesh-1: rgba(236, 72, 153, 0.14);
+  --mesh-2: rgba(249, 168, 212, 0.14);
+  --mesh-3: rgba(10, 11, 14, 0.03);
 }
 
-/* 4. Apex Rosso (Motorsport / Cars) */
+/* 4. Apex Rosso (Motorsport / Cars — Cool Silver Titanium + Crimson) */
 html[data-accent-theme="cars"] {
-  --bg-canvas: #ECEEF2;
-  --bg-surface-selected: rgba(254, 226, 226, 0.88);
-  --accent-primary: #C81E1E;
-  --accent-primary-hover: #A51717;
-  --accent-primary-subtle: #FEF1F1;
-  --accent-primary-border: #FCC6C6;
+  --bg-canvas: #ECEDF0;
+  --bg-surface-selected: rgba(254, 226, 226, 0.85);
+  --accent-primary: #DC2626;
+  --accent-primary-hover: #B91C1C;
+  --accent-primary-subtle: #FEF2F2;
+  --accent-primary-border: #FECACA;
   --status-ai: #1E293B;
   --status-ai-subtle: #F1F5F9;
   --status-ai-border: #CBD5E1;
-  --mesh-1: rgba(148, 163, 184, 0.48);
-  --mesh-2: rgba(248, 113, 113, 0.34);
-  --mesh-3: rgba(251, 191, 36, 0.24);
+  --mesh-1: rgba(15, 23, 42, 0.08);
+  --mesh-2: rgba(220, 38, 38, 0.10);
+  --mesh-3: rgba(148, 163, 184, 0.12);
 }
 
 /* Titanium Gray × Named Theme Canvas Harmony */
@@ -310,14 +310,13 @@ html.gray[data-accent-theme="cars"] { --bg-canvas: #D6D8DF; }
     transform: scale(0.975);
   }
 
-  /* Architectural corner crosshair registration mark (+) */
+  /* Architectural corner crosshair registration mark (+) — positioning controlled by utility classes */
   .crosshair-mark {
-    position: relative;
     width: 11px;
     height: 11px;
     pointer-events: none;
     user-select: none;
-    opacity: 0.32;
+    opacity: 0.34;
   }
 
   .crosshair-mark::before,
