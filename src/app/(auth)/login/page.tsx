@@ -50,10 +50,22 @@ export default function LoginPage() {
       const res = await authClient.signIn.social({
         provider: "google",
         callbackURL: "/dashboard",
+        disableRedirect: true,
       });
       if (res && "error" in res && res.error) {
         setAuthError(res.error.message || "Google sign-in failed. Check database & OAuth configuration.");
+        return;
       }
+      const redirectUrl = (res as { data?: { url?: string } })?.data?.url;
+      if (redirectUrl) {
+        const parsed = new URL(redirectUrl);
+        if (!parsed.searchParams.get("response_type")) {
+          parsed.searchParams.set("response_type", "code");
+        }
+        window.location.assign(parsed.toString());
+        return;
+      }
+      setAuthError("Did not receive Google authorization URL.");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Google sign-in failed";
       console.error("Google Auth error:", err);

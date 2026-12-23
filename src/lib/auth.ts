@@ -41,9 +41,6 @@ export const auth = betterAuth({
       clientId: googleClientId,
       clientSecret: googleClientSecret,
       scope: [
-        "openid",
-        "https://www.googleapis.com/auth/userinfo.email",
-        "https://www.googleapis.com/auth/userinfo.profile",
         "https://www.googleapis.com/auth/gmail.readonly",
         "https://www.googleapis.com/auth/gmail.send",
         "https://www.googleapis.com/auth/gmail.modify",
@@ -51,6 +48,7 @@ export const auth = betterAuth({
       ],
       accessType: "offline",
       prompt: "consent",
+      includeGrantedScopes: false,
     },
   },
   session: {
